@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const { validatePassword } = require("../fun/password")
 async function hashPassword(password) {
     const saltRounds = 12;
     return await bcrypt.hash(password, saltRounds);
@@ -14,7 +15,7 @@ async function createNewPass(db, newPassword, email) {
         };
     }
     const now = new Date()
-    const vConsumed = await vOTP.deleteOne({ _id: userInfo._id });
+    const vConsumed = await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
     if (!vConsumed) {
         return {
             status: false,
@@ -27,7 +28,7 @@ async function createNewPass(db, newPassword, email) {
             message: "Re-verify with OTP"
         };
     }
-    const passwordValidate = validatePassword(newPassword)
+    const passwordValidate = await validatePassword(newPassword)
     if (!passwordValidate.valid) {
         return {
             status: false,
@@ -49,7 +50,7 @@ async function createNewPass(db, newPassword, email) {
         };
     }
 
-    const passHash = hashPassword(newPassword)
+    const passHash = await hashPassword(newPassword)
     const credentials = db.collection("credentials")
     const passCreated = credentials.insertOne({
         userID: userCreated._id,

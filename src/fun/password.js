@@ -34,3 +34,5 @@ function validatePassword(password) {
         errors
     };
 }
+
+module.exports = { validatePassword }

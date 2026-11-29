@@ -17,13 +17,7 @@ async function createNewPass(db, newPassword, email) {
         };
     }
     const now = new Date()
-    const vConsumed = await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
-    if (!vConsumed) {
-        return {
-            status: false,
-            message: "Problem At Our End"
-        };
-    }
+
     if (userInfo.expiresAt <= now.getTime()) {
         return {
             status: false,
@@ -66,11 +60,18 @@ async function createNewPass(db, newPassword, email) {
             status: false,
             message: "Password Not Created"
         };
-    } else {
+    }
+    const vConsumed = await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
+    if (!vConsumed) {
         return {
-            status: true,
-            message: "Password Created"
+            status: false,
+            message: "Problem At Our End"
         };
+    }
+
+    return {
+        status: true,
+        message: "Password Created"
     }
 }
 

@@ -32,7 +32,7 @@ async function createNewPass(db, newPassword, email) {
         };
     }
     const users = db.collection("users");
-    const userCreated = users.insertOne(
+    const userCreated = await users.insertOne(
         {
             email: email,
             verifiedAt: userInfo.verifiedAt,
@@ -61,14 +61,7 @@ async function createNewPass(db, newPassword, email) {
             message: "Password Not Created"
         };
     }
-    const vConsumed = await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
-    if (!vConsumed) {
-        return {
-            status: false,
-            message: "Problem At Our End"
-        };
-    }
-
+    await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
     return {
         status: true,
         message: "Password Created"

@@ -1,9 +1,11 @@
 const bcrypt = require("bcrypt");
 const { validatePassword } = require("../fun/password")
+
 async function hashPassword(password) {
     const saltRounds = 12;
     return await bcrypt.hash(password, saltRounds);
 }
+
 async function createNewPass(db, newPassword, email) {
     const vOTP = db.collection("verifiedwithOTP")
 

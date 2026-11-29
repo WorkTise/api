@@ -110,7 +110,11 @@ app.post("/managePassword", (req, res) => {
     }
 
     if (purpose == "registration") {
-        res.json(createNewPass(db, newPassword, email))
+        const passResult = createNewPass(db, newPassword, email)
+        res.json({
+            status: passResult.status,
+            message: passResult.message
+        })
     } else if (purpose = "updateWithOTP") {
         res.json(updatePassword(req, db, true, newPassword))
     } else if (purpose = "updateWithPassword") {

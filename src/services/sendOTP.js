@@ -27,7 +27,7 @@ async function sendOTP(req, db) {
         const now = new Date();
         console.log(new Date(now.getTime() + SECURITY.OTP_EXPIRE_MIN))
         await auth.updateOne(
-            { reqEmail, purpose: otpPurpose },
+            { email: reqEmail, purpose: otpPurpose },
             {
                 $set: {
                     otpHash,

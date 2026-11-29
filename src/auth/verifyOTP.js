@@ -10,7 +10,7 @@ async function verifyOTP(req, db) {
                 status: false,
                 message: "OTP Required"
             };
-        } else {
+        } else { 
             otp = String(otp)
         }
         const now = new Date();
@@ -86,7 +86,7 @@ async function verifyOTP(req, db) {
                 message: "OTP already used or expired"
             };
         }
-        const alreadyVerified = verifiedwithOTP.findOne({ email: email, purpose: record.purpose })
+        const alreadyVerified = await verifiedwithOTP.findOne({ email: email, purpose: record.purpose })
         if (alreadyVerified) {
             await verifiedwithOTP.updateOne(
                 { _id: alreadyVerified._id },
@@ -97,7 +97,7 @@ async function verifyOTP(req, db) {
             )
         } else {
             await verifiedwithOTP.insertOne({
-                email,
+                email: email,
                 verifiedAt: new Date(),
                 expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL),
                 purpose: record.purpose

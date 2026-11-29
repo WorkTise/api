@@ -28,7 +28,7 @@ async function createNewPass(db, newPassword, email) {
             message: "Re-verify with OTP"
         };
     }
-    const passwordValidate = await validatePassword(newPassword)
+    const passwordValidate = validatePassword(newPassword)
     if (!passwordValidate.valid) {
         return {
             status: false,

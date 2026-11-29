@@ -5,14 +5,17 @@ const { SECURITY } = require("../config/vars");
 
 async function sendOTP(req, db) {
     try {
-        const email = req.body.email?.trim().toLowerCase();
-        if (!email) { return { status: false, message: "Email Is required" }; }
+        const reqEmail = req.body.email?.trim().toLowerCase();
+        if (!reqEmail) { return { status: false, message: "Email Is required" }; }
 
         const otpPurpose = req.body.purpose
         if (!otpPurpose) { return { status: false, message: "Purpose Is required" }; }
 
         const users = db.collection("users");
-        const userExist = users.findOne({ email: email })
+
+        const userExist = users.findOne({ email: reqEmail })
+        console.log(userExist)
+        console.log(otpPurpose)
         if (userExist && otpPurpose == "registration") {
             return { status: false, message: "Already Registered" };
         }
@@ -24,7 +27,7 @@ async function sendOTP(req, db) {
         const now = new Date();
         console.log(new Date(now.getTime() + SECURITY.OTP_EXPIRE_MIN))
         await auth.updateOne(
-            { email, purpose: otpPurpose },
+            { reqEmail, purpose: otpPurpose },
             {
                 $set: {
                     otpHash,
@@ -37,10 +40,10 @@ async function sendOTP(req, db) {
             { upsert: true }
         );
 
-        const mailResult = await sendOTPMail(email, otp);
+        const mailResult = await sendOTPMail(reqEmail, otp);
 
         if (!mailResult.status) {
-            await auth.deleteOne({ email, purpose: "registration" });
+            await auth.deleteOne({ reqEmail, purpose: "registration" });
             return {
                 status: false,
                 message: mailResult.message

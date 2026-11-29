@@ -19,14 +19,14 @@ async function sendOTP(req, db) {
         if (userExist && otpPurpose == "registration") {
             return { status: false, message: "Already Registered" };
         }
-        const auth = db.collection("Auth");
+        const otpDb = db.collection("OTP");
 
         const otp = crypto.randomInt(100000, 1000000).toString();
         const otpHash = await bcrypt.hash(otp, 12);
 
         const now = new Date();
         console.log(new Date(now.getTime() + SECURITY.OTP_EXPIRE_MIN))
-        await auth.updateOne(
+        await otpDb.updateOne(
             { email: reqEmail, purpose: otpPurpose },
             {
                 $set: {
@@ -43,7 +43,7 @@ async function sendOTP(req, db) {
         const mailResult = await sendOTPMail(reqEmail, otp);
 
         if (!mailResult.status) {
-            await auth.deleteOne({ reqEmail, purpose: "registration" });
+            await otpDb.deleteOne({ reqEmail, purpose: "registration" });
             return {
                 status: false,
                 message: mailResult.message

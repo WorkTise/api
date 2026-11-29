@@ -10,7 +10,7 @@ async function verifyOTP(req, db) {
                 status: false,
                 message: "OTP Required"
             };
-        } else { 
+        } else {
             otp = String(otp)
         }
         const now = new Date();
@@ -28,10 +28,10 @@ async function verifyOTP(req, db) {
         }
 
 
-        const auth = db.collection("Auth");
+        const otpDb = db.collection("OTP");
         const verifiedwithOTP = db.collection("verifiedwithOTP");
 
-        const record = await auth.findOne({
+        const record = await otpDb.findOne({
             email: email
         });
 
@@ -43,7 +43,7 @@ async function verifyOTP(req, db) {
         }
 
         if (record.expiresAt <= now.getTime()) {
-            await auth.deleteOne({ _id: record._id });
+            await otpDb.deleteOne({ _id: record._id });
 
             return {
                 status: false,
@@ -61,7 +61,7 @@ async function verifyOTP(req, db) {
         const valid = await bcrypt.compare(otp, record.otpHash);
 
         if (!valid) {
-            await auth.updateOne(
+            await otpDb.updateOne(
                 { _id: record._id, attempts: record.attempts },
                 { $inc: { attempts: 1 } }
             );
@@ -73,7 +73,7 @@ async function verifyOTP(req, db) {
         }
 
         // Consume OTP only if it is still valid and unused.
-        const consumed = await auth.deleteOne({
+        const consumed = await otpDb.deleteOne({
             _id: record._id,
             otpHash: record.otpHash,
             expiresAt: { $gt: new Date() },

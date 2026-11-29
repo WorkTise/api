@@ -6,7 +6,7 @@ async function hashPassword(password) {
 async function createNewPass(db, newPassword, email) {
     const vOTP = db.collection("verifiedwithOTP")
 
-    const userInfo = vOTP.findOne({ email: email, purpose: "registration" })
+    const userInfo = await vOTP.findOne({ email: email, purpose: "registration" })
     if (!userInfo) {
         return {
             status: false,
@@ -27,6 +27,13 @@ async function createNewPass(db, newPassword, email) {
             message: "Re-verify with OTP"
         };
     }
+    const passwordValidate = validatePassword(newPassword)
+    if (!passwordValidate.valid) {
+        return {
+            status: false,
+            message: passwordValidate.errors.join(",")
+        };
+    }
     const users = db.collection("users");
     const userCreated = users.insertOne(
         {
@@ -41,13 +48,7 @@ async function createNewPass(db, newPassword, email) {
             message: "Problem At our End"
         };
     }
-    const passwordValidate = validatePassword(newPassword)
-    if (!passwordValidate.valid) {
-        return {
-            status: false,
-            message: passwordValidate.errors.join(",")
-        };
-    }
+
     const passHash = hashPassword(newPassword)
     const credentials = db.collection("credentials")
     const passCreated = credentials.insertOne({

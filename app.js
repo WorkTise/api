@@ -78,7 +78,7 @@ app.post("/verifyOTP", async (req, res) => {
 });
 
 
-app.post("/managePassword", (req, res) => {
+app.post("/managePassword", async (req, res) => {
     if (req.body == undefined) {
         res.json({
             status: false,
@@ -110,7 +110,7 @@ app.post("/managePassword", (req, res) => {
     }
 
     if (purpose == "registration") {
-        const passResult = createNewPass(db, newPassword, email)
+        const passResult = await createNewPass(db, newPassword, email)
         res.json({
             status: passResult.status,
             message: passResult.message

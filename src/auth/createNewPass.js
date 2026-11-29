@@ -49,7 +49,7 @@ async function createNewPass(db, newPassword, email) {
     const passHash = await hashPassword(newPassword)
     const credentials = db.collection("credentials")
     const passCreated = credentials.insertOne({
-        userID: userCreated._id,
+        userID: userCreated.insertedId,
         passwordHash: passHash,
         updatedAt: now,
         failedAttempts: 0,

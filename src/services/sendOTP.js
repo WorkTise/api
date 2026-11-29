@@ -13,7 +13,7 @@ async function sendOTP(req, db) {
 
         const users = db.collection("users");
 
-        const userExist = users.findOne({ email: reqEmail })
+        const userExist = await users.findOne({ email: reqEmail })
         console.log(userExist)
         console.log(otpPurpose)
         if (userExist && otpPurpose == "registration") {

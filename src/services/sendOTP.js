@@ -1,0 +1,65 @@
+const crypto = require("crypto");
+const bcrypt = require("bcrypt");
+const { sendOTPMail } = require("../auth/sendOTP");
+const { SECURITY } = require("../config/vars");
+
+async function sendOTP(req, db) {
+    try {
+        const email = req.body.email?.trim().toLowerCase();
+        if (!email) { return { status: false, message: "Email Is required" }; }
+
+        const otpPurpose = req.body.purpose
+        if (!otpPurpose) { return { status: false, message: "Purpose Is required" }; }
+
+        const users = db.collection("users");
+        const userExist = users.findOne({ email: email })
+        if (userExist && purpose == "registration") {
+            return { status: false, message: "Already Registered" };
+        }
+        const auth = db.collection("Auth");
+
+        const otp = crypto.randomInt(100000, 1000000).toString();
+        const otpHash = await bcrypt.hash(otp, 12);
+
+        const now = new Date();
+        console.log(new Date(now.getTime() + SECURITY.OTP_EXPIRE_MIN))
+        await auth.updateOne(
+            { email, purpose: otpPurpose },
+            {
+                $set: {
+                    otpHash,
+                    createdAt: now,
+                    expiresAt: new Date(now.getTime() + SECURITY.OTP_EXPIRE_MIN),
+                    attempts: 0,
+                    purpose: otpPurpose
+                }
+            },
+            { upsert: true }
+        );
+
+        const mailResult = await sendOTPMail(email, otp);
+
+        if (!mailResult.status) {
+            await auth.deleteOne({ email, purpose: "registration" });
+            return {
+                status: false,
+                message: mailResult.message
+            };
+        }
+
+        return {
+            status: true,
+            message: "OTP sent"
+        };
+
+    } catch (error) {
+        console.error(error);
+
+        return {
+            status: false,
+            message: "Something went wrong"
+        };
+    }
+}
+
+module.exports = { sendOTP };

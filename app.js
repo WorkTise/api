@@ -1,9 +1,11 @@
-
 require("dotenv").config();
 
 const express = require("express");
 const { connectDB } = require("./src/config/database");
-const { createUser } = require("./src/services/createUser");
+const { sendOTP } = require("./src/services/sendOTP");
+const { verifyOTP } = require("./src/auth/verifyOTP");
+const { createNewPass } = require("./src/auth/createNewPass")
+const { updatePassword } = require("./src/auth/updatePassword")
 
 const app = express();
 
@@ -17,12 +19,10 @@ let db;
 app.post("/test", async (req, res) => {
     try {
         const result = await db.command({ ping: 1 });
-
         res.json({
             success: true,
             mongodb: result
         });
-
     } catch (error) {
         res.status(500).json({
             success: false,
@@ -32,10 +32,39 @@ app.post("/test", async (req, res) => {
 });
 
 // Create user
-app.post("/createUser", async (req, res) => {
-
+app.post("/sendOTP", async (req, res) => {
+    if (req.body == undefined) {
+        res.json({
+            status: false,
+            message: "Request body not defined"
+        })
+        return
+    }
     try {
-        const result = await createUser(req, db);
+        const result = await sendOTP(req, db);
+        res.json(result);
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            status: false,
+            message: "Internal server error"
+        });
+    }
+});
+
+
+
+app.post("/verifyOTP", async (req, res) => {
+    if (req.body == undefined) {
+        res.json({
+            status: false,
+            message: "Request body not defined"
+        })
+        return
+    }
+    try {
+        const result = await verifyOTP(req, db);
         res.json(result);
 
     } catch (error) {
@@ -49,7 +78,50 @@ app.post("/createUser", async (req, res) => {
 });
 
 
+app.post("/managePassword", (req, res) => {
+    if (req.body == undefined) {
+        res.json({
+            status: false,
+            message: "Request body not defined"
+        })
+        return
+    }
+    const email = req.body.email?.trim().toLowerCase()
+    if (!email) {
+        res.json({
+            status: false,
+            message: "Email Required"
+        })
+    }
+    const newPassword = req.body.newPassword
+    if (!newPassword) {
+        res.json({
+            status: false,
+            message: "New Password Required"
+        })
+    }
 
+    const purpose = req.body.purpose
+    if (!purpose) {
+        res.json({
+            status: false,
+            message: "Purpose Required"
+        })
+    }
+
+    if (purpose == "registration") {
+        res.json(createNewPass(db, newPassword, email))
+    } else if (purpose = "updateWithOTP") {
+        res.json(updatePassword(req, db, true, newPassword))
+    } else if (purpose = "updateWithPassword") {
+        res.json(updatePassword(req, db, false, newPassword))
+    } else {
+        res.json({
+            status: false,
+            message: "Invalid Purpose"
+        })
+    }
+})
 // Start server
 async function startServer() {
     try {

@@ -2,7 +2,7 @@ const transporter = require("../config/mail");
 
 const EXPIRES_IN_STR = "10 minutes"
 
-async function sendOTP(email, otp) {
+async function sendOTPMail(email, otp) {
     try {
         await transporter.sendMail({
             from: '"Worktise" <noreply@worktise.com>',
@@ -25,4 +25,4 @@ async function sendOTP(email, otp) {
     }
 }
 
-module.exports = sendOTP;
+module.exports = { sendOTPMail };

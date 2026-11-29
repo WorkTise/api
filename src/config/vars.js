@@ -8,8 +8,10 @@ const TIME = Object.freeze({
 
 const SECURITY = Object.freeze({
     OTP_EXPIRE_MIN: 10 * TIME.MINUTE,
+    VERIFIED_TILL: 30 * TIME.MINUTE,
     OTP_MAX_ATTEMPTS: 5,
-    VERIFIED_TILL_HRS: 2 * TIME.HOUR
+    OTP_COUNT: 6
+
 });
 
 module.exports = { TIME, SECURITY };

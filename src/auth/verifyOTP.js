@@ -4,7 +4,15 @@ const { SECURITY } = require("../config/vars")
 async function verifyOTP(req, db) {
     try {
         const email = req.body.email?.trim().toLowerCase();
-        const otp = String(req.body.otp || "");
+        var otp = req.body.otp;
+        if (!otp) {
+            return {
+                status: false,
+                message: "OTP Required"
+            };
+        } else {
+            otp = String(otp)
+        }
         const now = new Date();
         if (!email) {
             return {
@@ -24,8 +32,7 @@ async function verifyOTP(req, db) {
         const verifiedwithOTP = db.collection("verifiedwithOTP");
 
         const record = await auth.findOne({
-            email,
-            purpose: "registration"
+            email: email
         });
 
         if (!record) {
@@ -35,7 +42,7 @@ async function verifyOTP(req, db) {
             };
         }
 
-        if (record.expiresAt <= new Date()) {
+        if (record.expiresAt <= now.getTime()) {
             await auth.deleteOne({ _id: record._id });
 
             return {
@@ -79,21 +86,29 @@ async function verifyOTP(req, db) {
                 message: "OTP already used or expired"
             };
         }
-
-        await verifiedwithOTP.insertOne({
-            email,
-            verifiedAt: new Date(),
-            expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL_HRS)
-        });
-
+        const alreadyVerified = verifiedwithOTP.findOne({ email: email, purpose: record.purpose })
+        if (alreadyVerified) {
+            await verifiedwithOTP.updateOne(
+                { _id: alreadyVerified._id },
+                {
+                    verifiedAt: new Date(now.getTime()),
+                    expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL)
+                }
+            )
+        } else {
+            await verifiedwithOTP.insertOne({
+                email,
+                verifiedAt: new Date(),
+                expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL),
+                purpose: record.purpose
+            });
+        }
         return {
             status: true,
-            message: "User registered successfully"
+            message: "OTP Verified"
         };
 
     } catch (error) {
-        console.error(error);
-
         return {
             status: false,
             message: "Something went wrong"

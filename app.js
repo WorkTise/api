@@ -4,8 +4,9 @@ const express = require("express");
 const { connectDB } = require("./src/config/database");
 const { sendOTP } = require("./src/services/sendOTP");
 const { verifyOTP } = require("./src/auth/verifyOTP");
-const { createNewPass } = require("./src/auth/createNewPass")
-const {updateWithOTP, updateWithPassword } = require("./src/auth/updatePassword")
+const { createNewPass } = require("./src/auth/password/createNewPass")
+const { resetPassword } = require("./src/auth/password/resetPassword")
+const { updatePassword } = require("./src/auth/password/updatePassword")
 
 const app = express();
 
@@ -53,8 +54,6 @@ app.post("/sendOTP", async (req, res) => {
     }
 });
 
-
-
 app.post("/verifyOTP", async (req, res) => {
     if (req.body == undefined) {
         res.json({
@@ -76,9 +75,36 @@ app.post("/verifyOTP", async (req, res) => {
         });
     }
 });
+app.post("/createNewPassword", async (req, res) => {
+    if (req.body == undefined) {
+        res.json({
+            status: false,
+            message: "Request body not defined"
+        })
+        return
+    }
+    const email = req.body.email?.trim().toLowerCase()
+    if (!email) {
+        res.json({
+            status: false,
+            message: "Email Required"
+        })
+    }
+    const newPassword = req.body.newPassword
+    if (!newPassword) {
+        res.json({
+            status: false,
+            message: "New Password Required"
+        })
+    }
 
-
-app.post("/managePassword", async (req, res) => {
+    const createPassword = await createNewPass(db, newPassword, email)
+    return {
+        status: createPassword.status,
+        message: createPassword.message
+    }
+})
+app.post("/resetPassword", async (req, res) => {
     if (req.body == undefined) {
         res.json({
             status: false,
@@ -109,22 +135,60 @@ app.post("/managePassword", async (req, res) => {
         })
     }
 
-    if (purpose == "registration") {
-        const passResult = await createNewPass(db, newPassword, email)
+    if (purpose == "sendOTP") {
+        const passResult = await resetPassword(db, newPassword, true)
         res.json({
             status: passResult.status,
             message: passResult.message
         })
-    } else if (purpose = "updateWithOTP") {
-        res.json(updateWithOTP(req, db, newPassword))
-    } else if (purpose = "updateWithPassword") {
-        res.json(updateWithPassword(req, db, newPassword))
+    } else if (purpose = "verifyOTP") {
+        const passResult = await resetPassword(db, newPassword, false)
+        res.json({
+            status: passResult.status,
+            message: passResult.message
+        })
     } else {
         res.json({
             status: false,
             message: "Invalid Purpose"
         })
     }
+})
+app.post("/updatePassword", async (req, res) => {
+    if (req.body == undefined) {
+        res.json({
+            status: false,
+            message: "Request body not defined"
+        })
+        return
+    }
+    const email = req.body.email?.trim().toLowerCase()
+    if (!email) {
+        res.json({
+            status: false,
+            message: "Email Required"
+        })
+    }
+    const newPassword = req.body.newPassword
+    if (!newPassword) {
+        res.json({
+            status: false,
+            message: "New Password Required"
+        })
+    }
+
+    const oldPassword = req.body.oldPassword
+    if (!oldPassword) {
+        res.json({
+            status: false,
+            message: "Old Password Required"
+        })
+    }
+    const result = await updatePassword(req, db, newPassword, oldPassword)
+    res.json({
+        status: result.status,
+        message: result.message
+    })
 })
 // Start server
 async function startServer() {

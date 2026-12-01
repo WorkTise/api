@@ -3,12 +3,14 @@ const bcrypt = require("bcrypt");
 const { sendOTPMail } = require("../auth/sendOTP");
 const { SECURITY } = require("../config/vars");
 
-async function sendOTP(req, db) {
+async function sendOTP(req, db, purpose=null) {
     try {
         const reqEmail = req.body.email?.trim().toLowerCase();
         if (!reqEmail) { return { status: false, message: "Email Is required" }; }
-
-        const otpPurpose = req.body.purpose
+        var otpPurpose = purpose
+        if(otpPurpose ==  null){
+            otpPurpose = req.body.otpPurpose
+        }
         if (!otpPurpose) { return { status: false, message: "Purpose Is required" }; }
 
         const users = db.collection("users");

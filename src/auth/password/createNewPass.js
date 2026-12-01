@@ -1,5 +1,5 @@
 const bcrypt = require("bcrypt");
-const { validatePassword, hashPassword } = require("../fun/password")
+const { validatePassword, hashPassword } = require("../../fun/password")
 
 
 

@@ -5,7 +5,7 @@ const { connectDB } = require("./src/config/database");
 const { sendOTP } = require("./src/services/sendOTP");
 const { verifyOTP } = require("./src/auth/verifyOTP");
 const { createNewPass } = require("./src/auth/createNewPass")
-const { updatePassword } = require("./src/auth/updatePassword")
+const {updateWithOTP, updateWithPassword } = require("./src/auth/updatePassword")
 
 const app = express();
 
@@ -116,9 +116,9 @@ app.post("/managePassword", async (req, res) => {
             message: passResult.message
         })
     } else if (purpose = "updateWithOTP") {
-        res.json(updatePassword(req, db, true, newPassword))
+        res.json(updateWithOTP(req, db, newPassword))
     } else if (purpose = "updateWithPassword") {
-        res.json(updatePassword(req, db, false, newPassword))
+        res.json(updateWithPassword(req, db, newPassword))
     } else {
         res.json({
             status: false,

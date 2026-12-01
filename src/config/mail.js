@@ -3,12 +3,12 @@ const nodemailer = require("nodemailer");
 const transporter = nodemailer.createTransport({
     host: "127.0.0.1",
     port: 25,
-    secure: false,
+    secure: true,
     // Enable SMTP connection logging
-    logger: true,
+    // logger: true,
 
     // Log SMTP transactions without logging email content
-    transactionLog: true,
+    // transactionLog: true,
     debug: false,
 
     tls: {

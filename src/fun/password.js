@@ -1,3 +1,4 @@
+const bcrypt = require("bcrypt")
 function validatePassword(password) {
     const errors = [];
 
@@ -34,5 +35,9 @@ function validatePassword(password) {
         errors
     };
 }
+async function hashPassword(password) {
+    const saltRounds = 12;
+    return await bcrypt.hash(password, saltRounds);
+}
 
-module.exports = { validatePassword }
+module.exports = { validatePassword, hashPassword }

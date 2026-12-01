@@ -1,7 +1,7 @@
 const { validatePassword, hashPassword } = require("../../fun/password");
 const bcrypt = require("bcrypt");
 
-async function updatePassword(req, db, newPassword, oldPassword) {
+async function updatePassword(req, db, newPassword, oldPassword, email) {
     const vOPassword = validatePassword(oldPassword)
     const vNPassword = validatePassword(newPassword)
     if (!vOPassword.valid) {

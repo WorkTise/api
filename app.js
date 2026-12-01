@@ -184,7 +184,7 @@ app.post("/updatePassword", async (req, res) => {
             message: "Old Password Required"
         })
     }
-    const result = await updatePassword(req, db, newPassword, oldPassword)
+    const result = await updatePassword(req, db, newPassword, oldPassword, email)
     res.json({
         status: result.status,
         message: result.message

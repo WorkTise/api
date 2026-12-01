@@ -48,7 +48,9 @@ async function updatePassword(req, db, newPassword, oldPassword, email) {
     const now = new Date()
     const newHashPassword = hashPassword(newPassword)
     const updatePassword = await cDB.updateOne(
-        { userID: userID },
+        {
+            userID: userID
+        },
         {
             $set: {
                 passwordHash: newHashPassword,

@@ -10,8 +10,6 @@ async function verifyOTP(req, db) {
                 status: false,
                 message: "OTP Required"
             };
-        } else {
-            otp = String(otp)
         }
         const now = new Date();
         if (!email) {
@@ -91,8 +89,10 @@ async function verifyOTP(req, db) {
             await verifiedwithOTP.updateOne(
                 { _id: alreadyVerified._id },
                 {
-                    verifiedAt: new Date(now.getTime()),
-                    expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL)
+                    $set: {
+                        verifiedAt: new Date(now.getTime()),
+                        expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL)
+                    }
                 }
             )
         } else {

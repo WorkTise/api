@@ -25,11 +25,11 @@ async function newLogin(req, db) {
             message: "Login auth method not defined"
         }
     }
-    if (loginAuth != "password" || loginAuth != "otp") {
+    if (!["password", "otp"].includes(loginAuth) && loginMethod !== "google") {
         return {
             status: false,
             message: "Unknown login auth method"
-        }
+        };
     }
     if (loginMethod == "email") {
         const email = req.body.email

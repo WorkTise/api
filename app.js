@@ -96,6 +96,13 @@ app.post("/createNewPassword", async (req, res) => {
     }
 
     const devID = req.body.devID
+
+    var long = req.body.long
+    var lat = req.body.lat
+    if(!long || !lat){
+        long = ""
+        lat = ""
+    }
     if (!devID) {
         res.json({
             status: false,
@@ -120,7 +127,7 @@ app.post("/createNewPassword", async (req, res) => {
         return
     }
 
-    const createPassword = await createNewPass(db, newPassword, email, devID)
+    const createPassword = await createNewPass(db, newPassword, email, devID, long, lat)
     return {
         status: createPassword.status,
         message: createPassword.message

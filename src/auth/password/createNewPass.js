@@ -1,5 +1,7 @@
 const { validatePassword, hashPassword } = require("../../fun/password")
-async function createNewPass(db, newPassword, email, devID) {
+async function createNewPass(db, newPassword, email, devID, long, lat) {
+    var lat = requestAnimationFrame.body.lat
+    var long = 
     const vOTP = db.collection("verifiedwithOTP")
 
     const userInfo = await vOTP.findOne({ email: email, purpose: "registration" })
@@ -47,11 +49,16 @@ async function createNewPass(db, newPassword, email, devID) {
     await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
 
     //Automatic Login on account creation
-    const loginSession = db.collection("loginSession")
+    const loginSession = db.collection("loginSessions")
     const sessionCreated = loginSession.insertOne({
         userID: userCreated._id,
         devID: devID,
         logAt: now,
+        lastSeen: {
+            lat: lat,
+            long: long,
+            time: now
+        }
     })
     if (!sessionCreated) {
         return {

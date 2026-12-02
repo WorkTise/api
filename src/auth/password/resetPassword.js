@@ -2,6 +2,7 @@ const { validatePassword, hashPassword } = require("../../fun/password");
 const { sendOTP } = require("../../services/sendOTP");
 const { verifyOTP } = require("../verifyOTP");
 async function resetPassword(req, db, newPassword, isSendOTP) {
+
     if (isSendOTP) {
         const sendOTPMail = await sendOTP(req, db, "reset")
         return {
@@ -9,12 +10,13 @@ async function resetPassword(req, db, newPassword, isSendOTP) {
             message: sendOTPMail.message
         }
     } else {
-        const verifyOTP = verifyForgotOTP(req, db, newPassword)
+        const verifyOTP = await verifyForgotOTP(req, db, newPassword)
         return {
             status: verifyOTP.status,
             message: verifyOTP.message
         }
     }
+
 }
 
 
@@ -23,7 +25,6 @@ async function verifyForgotOTP(req, db, newPassword) {
     const email = req.body.email?.trim().toLowerCase();
     const verifyWithOTP = await verifyOTP(req, db)
     if (!verifyWithOTP.status) {
-        console.log(verifyWithOTP.message)
         return {
             status: false,
             message: String(verifyWithOTP.message)

@@ -44,7 +44,7 @@ async function verifyForgotOTP(req, db, newPassword) {
     }
 
     const users = db.collection("users");
-    const userInfo = users.findOne({ email: email })
+    const userInfo = await users.findOne({ email: email })
     if (!userInfo) {
         return {
             status: false,
@@ -52,7 +52,7 @@ async function verifyForgotOTP(req, db, newPassword) {
         };
     }
     const cDB = db.collection("credentials");
-    const userCreds = cDB.findOne({ userID: userInfo._id })
+    const userCreds = await cDB.findOne({ userID: userInfo._id })
     if (!userCreds) {
         return {
             status: false,
@@ -61,7 +61,7 @@ async function verifyForgotOTP(req, db, newPassword) {
     }
     const now = new Date()
     const passwordHash = await hashPassword(newPassword)
-    const updatePassword = cDB.updateOne(
+    const updatePassword = await cDB.updateOne(
         { userID: userInfo.userID },
         {
             $set: {

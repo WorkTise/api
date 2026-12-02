@@ -1,6 +1,6 @@
 const { emailOTP } = require("./emailOTP");
 
-async function sendOTP(req, db, otpMedium, purpose = null) {
+async function sendOTP(req, db, otpMedium, purpose) {
     switch (String(otpMedium)) {
         case "email":
             return emailOTP(req, db, purpose)

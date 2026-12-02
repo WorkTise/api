@@ -52,7 +52,7 @@ app.post("/newUser", async (req, res) => {
         return
     }
     try {
-        const result = await sendOTP(req, db, otpMedium);
+        const result = await sendOTP(req, db, otpMedium, "registration");
         res.json(result);
         return
     } catch (error) {

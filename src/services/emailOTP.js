@@ -2,20 +2,14 @@ const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const { sendOTPMail } = require("../auth/sendOTP");
 const { SECURITY } = require("../config/vars");
-async function emailOTP(req, db, purpose = null,) {
+async function emailOTP(req, db, purpose) {
     try {
         const reqEmail = req.body.email?.trim().toLowerCase();
         if (!reqEmail) { return { status: false, message: "Email Is required" }; }
-        var otpPurpose = purpose
-        if (otpPurpose == null) {
-            otpPurpose = req.body.purpose
-        }
-        if (!otpPurpose) { return { status: false, message: "Purpose Is required" }; }
-
         const users = db.collection("users");
 
         const userExist = await users.findOne({ email: reqEmail })
-        if (userExist && otpPurpose == "registration") {
+        if (userExist && purpose == "registration") {
             return { status: false, message: "Already Registered" };
         }
         const otpDb = db.collection("OTP");
@@ -32,7 +26,7 @@ async function emailOTP(req, db, purpose = null,) {
                     createdAt: now,
                     expiresAt: new Date(now.getTime() + SECURITY.OTP_EXPIRE_MIN),
                     attempts: 0,
-                    purpose: otpPurpose
+                    purpose: purpose
                 }
             },
             { upsert: true }

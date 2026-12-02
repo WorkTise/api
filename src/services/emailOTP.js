@@ -24,7 +24,6 @@ async function emailOTP(req, db, purpose = null,) {
         const otpHash = await bcrypt.hash(otp, 12);
 
         const now = new Date();
-        console.log(new Date(now.getTime() + SECURITY.OTP_EXPIRE_MIN))
         await otpDb.updateOne(
             { email: reqEmail, purpose: otpPurpose },
             {

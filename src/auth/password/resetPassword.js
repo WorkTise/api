@@ -19,6 +19,7 @@ async function resetPassword(req, db, newPassword, isSendOTP) {
 
 
 async function verifyForgotOTP(req, db, newPassword) {
+    console.log("lin3 39")
 
     const email = req.body.email?.trim().toLowerCase();
     const verifyWithOTP = await verifyOTP(req, db)
@@ -36,7 +37,7 @@ async function verifyForgotOTP(req, db, newPassword) {
             message: passwordValidate.errors.join(",")
         };
     }
-    console.log("lin3 39")
+
     const users = db.collection("users");
     const userInfo = users.findOne({ email: email })
     if (!userInfo) {

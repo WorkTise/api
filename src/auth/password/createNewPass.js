@@ -1,7 +1,5 @@
 const { validatePassword, hashPassword } = require("../../fun/password")
 async function createNewPass(db, newPassword, email, devID, long, lat) {
-    var lat = requestAnimationFrame.body.lat
-    var long = 
     const vOTP = db.collection("verifiedwithOTP")
 
     const userInfo = await vOTP.findOne({ email: email, purpose: "registration" })

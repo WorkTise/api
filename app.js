@@ -145,14 +145,14 @@ app.post("/resetPassword", async (req, res) => {
     }
 
     if (purpose == "sendOTP") {
-        const sendResult = await resetPassword(req, db, newPassword, true)
+        const sendResult = await resetPassword(req, db, newPassword, true, email)
         res.json({
             status: sendResult.status,
             message: sendResult.message
         })
         return
     } else if (purpose == "verifyOTP") {
-        const resetResult = await resetPassword(req, db, newPassword, false)
+        const resetResult = await resetPassword(req, db, newPassword, false, email)
         res.json({
             status: resetResult.status,
             message: resetResult.message

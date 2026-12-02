@@ -1,8 +1,13 @@
 const { validatePassword, hashPassword } = require("../../fun/password");
 const { sendOTP } = require("../../services/sendOTP");
 const { verifyOTP } = require("../verifyOTP");
-async function resetPassword(req, db, newPassword, isSendOTP) {
+async function resetPassword(req, db, newPassword, isSendOTP, reqEmail) {
+    const users = db.collection("users");
 
+    const userExist = await users.findOne({ email: reqEmail })
+    if (!userExist) {
+        return { status: false, message: "No Account Found" };
+    }
     if (isSendOTP) {
         const sendOTPMail = await sendOTP(req, db, "reset")
         return {

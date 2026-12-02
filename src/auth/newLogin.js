@@ -140,7 +140,7 @@ async function loginWithEmail(req, db, isPassword, email) {
                 }
                 return {
                     status: true,
-                    message: String(loginExists._id)
+                    message: String(loginExists._id) + "," + userInfo.UserID
                 }
 
             } else {
@@ -157,7 +157,7 @@ async function loginWithEmail(req, db, isPassword, email) {
                 }
                 return {
                     status: true,
-                    message: newLoginSession.insertedId.toString()
+                    message: newLoginSession.insertedId.toString() + "," + userInfo.UserID
                 }
             }
 

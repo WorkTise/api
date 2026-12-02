@@ -62,7 +62,7 @@ async function verifyForgotOTP(req, db, newPassword) {
     const now = new Date()
     const passwordHash = await hashPassword(newPassword)
     const updatePassword = await cDB.updateOne(
-        { userID: userInfo.userID },
+        { userID: userInfo._id },
         {
             $set: {
                 passwordHash: passwordHash,
@@ -77,12 +77,14 @@ async function verifyForgotOTP(req, db, newPassword) {
             status: false,
             message: "Cannot Update Password"
         };
+    } else {
+        return {
+            status: true,
+            message: "Password Updated Successfully"
+        }
     }
 
-    return {
-        status: true,
-        message: "Password Updated Successfully"
-    }
+
 }
 
 module.exports = { resetPassword }

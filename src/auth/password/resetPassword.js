@@ -51,23 +51,17 @@ async function verifyForgotOTP(req, db, newPassword) {
             message: "Some Problem at our end, User not exists,code: UNFUDB002"
         };
     }
-    const cDB = db.collection("credentials");
-    const userCreds = await cDB.findOne({ userID: userInfo._id })
-    if (!userCreds) {
-        return {
-            status: false,
-            message: "Some Problem at our end, User not exists,code: UNFCDB001"
-        };
-    }
     const now = new Date()
     const passwordHash = await hashPassword(newPassword)
-    const updatePassword = await cDB.updateOne(
-        { userID: userInfo._id },
+    const updatePassword = await users.updateOne(
+        { _id: userInfo._id },
         {
             $set: {
-                passwordHash: passwordHash,
-                updatedAt: now,
-                failedAttempts: 0,
+                password: {
+                    hash: passwordHash,
+                    updatedAt: now,
+                    failedAttempts: 0,
+                }
             }
         }
     )

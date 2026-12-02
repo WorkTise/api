@@ -1,9 +1,5 @@
-const bcrypt = require("bcrypt");
 const { validatePassword, hashPassword } = require("../../fun/password")
-
-
-
-async function createNewPass(db, newPassword, email) {
+async function createNewPass(db, newPassword, email, devID) {
     const vOTP = db.collection("verifiedwithOTP")
 
     const userInfo = await vOTP.findOne({ email: email, purpose: "registration" })
@@ -28,12 +24,18 @@ async function createNewPass(db, newPassword, email) {
             message: passwordValidate.errors.join(",")
         };
     }
+    const passHash = await hashPassword(newPassword)
     const users = db.collection("users");
     const userCreated = await users.insertOne(
         {
             email: email,
             verifiedAt: userInfo.verifiedAt,
-            loginMethod: "password"
+            loginMethod: "password",
+            passwordHash: {
+                hash: passHash,
+                updatedAt: now,
+                failedAttempts: 0
+            }
         }
     )
     if (!userCreated) {
@@ -42,26 +44,24 @@ async function createNewPass(db, newPassword, email) {
             message: "Problem At our End"
         };
     }
+    await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
 
-    const passHash = await hashPassword(newPassword)
-    const credentials = db.collection("credentials")
-    const passCreated = credentials.insertOne({
-        userID: userCreated.insertedId,
-        passwordHash: passHash,
-        updatedAt: now,
-        failedAttempts: 0,
+    //Automatic Login on account creation
+    const loginSession = db.collection("loginSession")
+    const sessionCreated = loginSession.insertOne({
+        userID: userCreated._id,
+        devID: devID,
+        logAt: now,
     })
-
-    if (!passCreated) {
+    if (!sessionCreated) {
         return {
             status: false,
-            message: "Password Not Created"
-        };
+            message: "Cannot log in"
+        }
     }
-    await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
     return {
         status: true,
-        message: "Password Created"
+        message: sessionCreated.insertedId.toString()
     }
 }
 

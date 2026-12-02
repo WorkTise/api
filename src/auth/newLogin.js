@@ -72,7 +72,13 @@ async function newLogin(req, db) {
 
 }
 
-async function loginWithEmail(req, db, isPassword, email) {
+async function loginWithEmail(req, db, usingPassword, email) {
+    var lat = req.body.lat
+    var long = req.body.long
+    if (!lat || !long) {
+        lat = ""
+        long = ""
+    }
     const users = db.collection("users")
     const userInfo = await users.findOne({ email: email })
     if (!userInfo) {
@@ -81,7 +87,7 @@ async function loginWithEmail(req, db, isPassword, email) {
             message: "Account not found"
         }
     }
-    if (isPassword) {
+    if (usingPassword) {
         const password = req.body.password
         if (!password) {
             return {
@@ -96,21 +102,11 @@ async function loginWithEmail(req, db, isPassword, email) {
                 message: String(vPassword.message)
             }
         }
-
-        const cDB = db.collection("credentials")
-        const userCred = await cDB.findOne({ userID: userInfo._id })
-        if (!userCred) {
-            return {
-                status: false,
-                message: "Account credentials found"
-            }
-        }
-
         try {
 
             const validPass = await bcrypt.compare(
                 password,
-                String(userCred.passwordHash)
+                String(userInfo.password.hash)
             );
 
             if (!validPass) {
@@ -127,6 +123,11 @@ async function loginWithEmail(req, db, isPassword, email) {
                     { userID: userInfo._id },
                     {
                         $set: {
+                            lastSeen: {
+                                lat: lat,
+                                long: long,
+                                time: now
+                            },
                             logDate: now,
                             devID: req.body.devID
                         }
@@ -146,6 +147,11 @@ async function loginWithEmail(req, db, isPassword, email) {
             } else {
                 const newLoginSession = loginSessionDB.insertOne({
                     userID: userInfo._id,
+                    lastSeen: {
+                        lat: lat,
+                        long: long,
+                        time: now
+                    },
                     logDate: now,
                     devID: req.body.devID
                 })

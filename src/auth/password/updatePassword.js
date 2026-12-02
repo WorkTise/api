@@ -32,22 +32,10 @@ async function updatePassword(req, db, newPassword, oldPass, email) {
             };
         }
 
-        const userID = userInfo._id;
-        const cDB = db.collection("credentials");
-
-        const userCreds = await cDB.findOne({ userID });
-
-        if (!userCreds) {
-            return {
-                status: false,
-                message: "Credentials not found"
-            };
-        }
-
         // Verify old password
         const valid = await bcrypt.compare(
             oldPassword,
-            String(userCreds.passwordHash)
+            String(userInfo.password.hash)
         );
 
         if (!valid) {
@@ -73,13 +61,15 @@ async function updatePassword(req, db, newPassword, oldPass, email) {
         // Hash new password
         const newHashPassword = await bcrypt.hash(newPassword, 12);
 
-        const result = await cDB.updateOne(
-            { userID },
+        const result = await users.updateOne(
+            { _id: userInfo._id },
             {
                 $set: {
-                    passwordHash: newHashPassword,
-                    updatedAt: new Date(),
-                    failedAttempts: 0
+                    password: {
+                        hash: newHashPassword,
+                        updatedAt: new Date(),
+                        failedAttempts: 0
+                    }
                 }
             }
         );

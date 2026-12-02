@@ -94,6 +94,15 @@ app.post("/createNewPassword", async (req, res) => {
         })
         return
     }
+
+    const devID = req.body.devID
+    if (!devID) {
+        res.json({
+            status: false,
+            message: "Device ID not given"
+        })
+        return
+    }
     const email = req.body.email?.trim().toLowerCase()
     if (!email) {
         res.json({
@@ -111,7 +120,7 @@ app.post("/createNewPassword", async (req, res) => {
         return
     }
 
-    const createPassword = await createNewPass(db, newPassword, email)
+    const createPassword = await createNewPass(db, newPassword, email, devID)
     return {
         status: createPassword.status,
         message: createPassword.message

@@ -19,12 +19,11 @@ async function resetPassword(req, db, newPassword, isSendOTP) {
 
 
 async function verifyForgotOTP(req, db, newPassword) {
-    console.log("lin3 39")
 
     const email = req.body.email?.trim().toLowerCase();
     const verifyWithOTP = await verifyOTP(req, db)
     if (!verifyWithOTP.status) {
-        console.log("cannot verify OTP")
+        console.log(verifyWithOTP.message)
         return {
             status: false,
             message: verifyWithOTP.message

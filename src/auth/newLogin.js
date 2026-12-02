@@ -25,7 +25,7 @@ async function newLogin(req, db) {
             message: "Login auth method not defined"
         }
     }
-    if (loginAuth != "password" || loginAuth != "otp" || loginMethod == "goolgle") {
+    if (loginAuth != "password" || loginAuth != "otp") {
         return {
             status: false,
             message: "Unknown login auth method"

@@ -2,75 +2,107 @@ const { validatePassword, hashPassword } = require("../../fun/password");
 const bcrypt = require("bcrypt");
 
 async function updatePassword(req, db, newPassword, oldPassword, email) {
-    const vOPassword = validatePassword(oldPassword)
-    const vNPassword = validatePassword(newPassword)
-    if (!vOPassword.valid) {
-        return {
-            status: false,
-            message: "New Password," + vOPassword.errors.join(",")
-        }
-    }
-    if (!vNPassword.valid) {
-        return {
-            status: false,
-            message: "New Password," + vOPassword.errors.join(",")
-        }
-    }
-    const users = db.collection("users");
-    const userInfo = await users.findOne({
-        email: email
-    });
+    try {
+        const vOPassword = validatePassword(oldPassword);
+        const vNPassword = validatePassword(newPassword);
 
-    if (!userInfo) {
-        return {
-            status: false,
-            message: "Some Problem at our end, User not exists,code: UNFUDB001"
-        };
-    }
-    const userID = userInfo._id
-    const cDB = db.collection("credentials")
-    const userCreds = await cDB.findOne({
-        userID: userID
-    })
-    if (!userCreds) {
-        return {
-            status: false,
-            message: "Some Problem at our end, User not exists,code: UNFCDB002"
-        };
-    }
-    const valid = await bcrypt.compare(oldPassword, userCreds.passwordHash);
-    if (!valid) {
-        return {
-            status: false,
-            message: "Invalid Old Password"
+        if (!vOPassword.valid) {
+            return {
+                status: false,
+                message: "Old Password: " + vOPassword.errors.join(", ")
+            };
         }
-    }
-    const now = new Date()
-    const newHashPassword = hashPassword(newPassword)
-    const updatePassword = await cDB.updateOne(
-        {
-            userID: userID
-        },
-        {
-            $set: {
-                passwordHash: newHashPassword,
-                updatedAt: now,
-                failedAttempts: 0
+
+        if (!vNPassword.valid) {
+            return {
+                status: false,
+                message: "New Password: " + vNPassword.errors.join(", ")
+            };
+        }
+
+        const users = db.collection("users");
+
+        const userInfo = await users.findOne({ email });
+
+        if (!userInfo) {
+            return {
+                status: false,
+                message: "User not found"
+            };
+        }
+
+        const userID = userInfo._id;
+        const cDB = db.collection("credentials");
+
+        const userCreds = await cDB.findOne({ userID });
+
+        if (!userCreds) {
+            return {
+                status: false,
+                message: "Credentials not found"
+            };
+        }
+
+        // Verify old password
+        const valid = await bcrypt.compare(
+            oldPassword,
+            userCreds.passwordHash
+        );
+
+        if (!valid) {
+            return {
+                status: false,
+                message: "Incorrect old password"
+            };
+        }
+
+        // Verify new password is not new password
+        const newSame = await bcrypt.compare(
+            newPassword,
+            userCreds.passwordHash
+        );
+
+        if (newSame) {
+            return {
+                status: false,
+                message: "Cannot use old password"
+            };
+        }
+
+        // Hash new password
+        const newHashPassword = await bcrypt.hash(newPassword, 12);
+
+        const result = await cDB.updateOne(
+            { userID },
+            {
+                $set: {
+                    passwordHash: newHashPassword,
+                    updatedAt: new Date(),
+                    failedAttempts: 0
+                }
             }
-        })
+        );
 
-    if (!updatePassword) {
+        if (result.matchedCount === 0) {
+            return {
+                status: false,
+                message: "Password update failed"
+            };
+        }
+
+        return {
+            status: true,
+            message: "Password updated successfully"
+        };
+
+    } catch (error) {
+        console.error("Password update error:", error);
+
         return {
             status: false,
-            message: "Cannot Update Password"
-        }
+            message: "Something went wrong while updating password"
+        };
     }
-
-    return {
-        status: true,
-        message: "Password updated successfully"
-    }
-
 }
 
 module.exports = { updatePassword }

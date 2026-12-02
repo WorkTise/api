@@ -6,7 +6,7 @@ async function verifyOTP(req, db) {
         const email = req.body.email?.trim().toLowerCase();
         var otp = req.body.otp;
         if (!otp) {
-            return {
+            return {  
                 status: false,
                 message: "OTP Required"
             };

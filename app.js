@@ -6,7 +6,9 @@ const { sendOTP } = require("./src/services/sendOTP");
 const { verifyOTP } = require("./src/auth/verifyOTP");
 const { createNewPass } = require("./src/auth/password/createNewPass")
 const { resetPassword } = require("./src/auth/password/resetPassword")
-const { updatePassword } = require("./src/auth/password/updatePassword")
+const { updatePassword } = require("./src/auth/password/updatePassword");
+const { newLogin } = require("./src/auth/newLogin");
+const { verifyLogin, verifyLogin } = require("./src/auth/verifyLogin");
 
 const app = express();
 
@@ -42,7 +44,7 @@ app.post("/newUser", async (req, res) => {
         return
     }
     const otpMedium = req.body.medium
-     if (!otpMedium) {
+    if (!otpMedium) {
         res.json({
             status: false,
             message: "OTP medium not defined"
@@ -63,7 +65,6 @@ app.post("/newUser", async (req, res) => {
         return
     }
 });
-
 app.post("/verifyOTP", async (req, res) => {
     if (req.body == undefined) {
         res.json({
@@ -78,8 +79,6 @@ app.post("/verifyOTP", async (req, res) => {
         return
 
     } catch (error) {
-        console.error(error);
-
         res.status(500).json({
             status: false,
             message: "Internal server error"
@@ -213,6 +212,47 @@ app.post("/updatePassword", async (req, res) => {
         message: result.message
     })
     return
+})
+
+
+app.post("/login", async (req, res) => {
+    if (req.body == undefined) {
+        res.json({
+            status: false,
+            message: "Request body not defined"
+        })
+        return
+    }
+
+    const purpose = req.body.purpose
+    if (!purpose) {
+        res.json({
+            status: false,
+            message: "Purpose Needed"
+        })
+    }
+    switch (purpose) {
+        case "newLogin":
+            const nLogin = await newLogin(req, db)
+            res.json({
+                status: String(nLogin.status),
+                message: String(nLogin.message)
+            })
+            break;
+        case "verifyLogin":
+            const vLogin = await verifyLogin(req, db)
+            res.json({
+                status: String(vLogin.status),
+                message: String(vLogin.message)
+            })
+            break;
+        default:
+            res.json({
+                status: false,
+                message: "Unknown Purpose"
+            })
+            break;
+    }
 })
 // Start server
 async function startServer() {

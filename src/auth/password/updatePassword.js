@@ -97,7 +97,6 @@ async function updatePassword(req, db, newPassword, oldPass, email) {
         };
 
     } catch (error) {
-        console.error("Password update error:", error);
 
         return {
             status: false,

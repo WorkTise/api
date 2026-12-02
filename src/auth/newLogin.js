@@ -1,0 +1,194 @@
+const { validatePassword } = require("../fun/password")
+const bcrypt = require("bcrypt");
+const { sendOTP } = require("../services/sendOTP");
+
+async function newLogin(req, db) {
+    const loginMethod = req.body.loginMethod
+    if (!loginMethod) {
+        return {
+            status: false,
+            message: "Login method not defined"
+        }
+    }
+    const devID = req.body.devID
+    if (!devID) {
+        return {
+            status: false,
+            message: "Device ID not defined"
+        }
+    }
+
+    const loginAuth = req.body.authMethod
+    if (!loginAuth) {
+        return {
+            status: false,
+            message: "Login auth method not defined"
+        }
+    }
+    if (loginAuth != "password" || loginAuth != "otp" || loginMethod == "goolgle") {
+        return {
+            status: false,
+            message: "Unknown login auth method"
+        }
+    }
+    if (loginMethod == "email") {
+        const email = req.body.email
+        if (!email) {
+            return {
+                status: false,
+                message: "Email not given"
+            }
+        }
+        var lWithEmail = {}
+        if (loginAuth == "password") {
+            lWithEmail = loginWithEmail(req, db, true, email)
+        } else {
+            lWithEmail = loginWithEmail(req, db, false, email)
+        }
+        return lWithEmail
+    } else if (loginMethod == "google") {
+
+    } else if (loginMethod == "phone") {
+        const phone = req.body.phone
+        if (!phone) {
+            return {
+                status: false,
+                message: "Phone not given"
+            }
+        }
+        var lWithPhone = {}
+        if (loginAuth == "password") {
+            lWithPhone = loginWithPhone(req, db, true)
+        } else {
+            lWithPhone = loginWithPhone(req, db, false)
+        }
+        return lWithPhone
+    } else {
+        return {
+            status: false,
+            message: "Unknown Login Method"
+        }
+    }
+
+}
+
+async function loginWithEmail(req, db, isPassword, email) {
+    const users = db.collection("users")
+    const userInfo = await users.findOne({ email: email })
+    if (!userInfo) {
+        return {
+            status: false,
+            message: "Account not found"
+        }
+    }
+    if (isPassword) {
+        const password = req.body.password
+        if (!password) {
+            return {
+                status: false,
+                message: "Password not given"
+            }
+        }
+        const vPassword = validatePassword(password)
+        if (!vPassword) {
+            return {
+                status: false,
+                message: String(vPassword.message)
+            }
+        }
+
+        const cDB = db.collection("credentials")
+        const userCred = await cDB.findOne({ userID: userInfo._id })
+        if (!userCred) {
+            return {
+                status: false,
+                message: "Account credentials found"
+            }
+        }
+
+        try {
+
+            const validPass = await bcrypt.compare(
+                password,
+                String(userCred.passwordHash)
+            );
+
+            if (!validPass) {
+                return {
+                    status: false,
+                    message: "Incorrect Password"
+                }
+            }
+            const now = new Date()
+            const loginSessionDB = db.colection("loginSession")
+            const loginExists = loginSessionDB.findOne({ userID: userInfo._id })
+            if (loginExists) {
+                const update = loginSessionDB.updateOne(
+                    { userID: userInfo._id },
+                    {
+                        $set: {
+                            logDate: now,
+                            devID: req.body.devID
+                        }
+                    }
+                )
+                if (!update) {
+                    return {
+                        status: false,
+                        message: "Problem in login"
+                    }
+                }
+                return {
+                    status: true,
+                    message: String(loginExists._id)
+                }
+
+            } else {
+                const newLoginSession = loginSessionDB.insertOne({
+                    userID: userInfo._id,
+                    logDate: now,
+                    devID: req.body.devID
+                })
+                if (!newLoginSession) {
+                    return {
+                        status: false,
+                        message: "Problem in login"
+                    }
+                }
+                return {
+                    status: true,
+                    message: newLoginSession.insertedId.toString()
+                }
+            }
+
+        } catch (error) {
+            return {
+                status: false,
+                message: "Cannot login with this password"
+            }
+        }
+    } else {
+        const otpSent = await sendOTP(req, db, "email", "login")
+        if (!otpSent) {
+            return {
+                status: false,
+                message: "Cannot send OTP"
+            }
+        }
+        return {
+            status: true,
+            message: "OTP Sent"
+        }
+    }
+}
+
+async function loginWithPhone(req, db, password) {
+    return {
+        status: false,
+        message: "Cannot login with Phone"
+    }
+}
+
+
+
+module.exports = { newLogin }

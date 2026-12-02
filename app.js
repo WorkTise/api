@@ -33,7 +33,7 @@ app.post("/test", async (req, res) => {
 });
 
 // Create user
-app.post("/sendOTP", async (req, res) => {
+app.post("/createUser", async (req, res) => {
     if (req.body == undefined) {
         res.json({
             status: false,
@@ -41,8 +41,16 @@ app.post("/sendOTP", async (req, res) => {
         })
         return
     }
+    const otpMedium = req.body.medium
+     if (!otpMedium) {
+        res.json({
+            status: false,
+            message: "OTP medium not defined"
+        })
+        return
+    }
     try {
-        const result = await sendOTP(req, db);
+        const result = await sendOTP(req, db, otpMedium);
         res.json(result);
         return
     } catch (error) {

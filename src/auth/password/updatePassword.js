@@ -10,14 +10,14 @@ async function updatePassword(req, db, newPassword, oldPass, email) {
         if (!vOPassword.valid) {
             return {
                 status: false,
-                message: "Old Password: " + vOPassword.errors.join(", ")
+                message: "Old Password," + vOPassword.errors.join(",")
             };
         }
 
         if (!vNPassword.valid) {
             return {
                 status: false,
-                message: "New Password: " + vNPassword.errors.join(", ")
+                message: "New Password," + vNPassword.errors.join(",")
             };
         }
 

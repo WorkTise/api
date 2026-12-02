@@ -33,7 +33,7 @@ app.post("/test", async (req, res) => {
 });
 
 // Create user
-app.post("/createUser", async (req, res) => {
+app.post("/newUser", async (req, res) => {
     if (req.body == undefined) {
         res.json({
             status: false,

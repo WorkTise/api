@@ -8,7 +8,7 @@ const { createNewPass } = require("./src/auth/password/createNewPass")
 const { resetPassword } = require("./src/auth/password/resetPassword")
 const { updatePassword } = require("./src/auth/password/updatePassword");
 const { newLogin } = require("./src/auth/newLogin");
-const { verifyLogin, verifyLogin } = require("./src/auth/verifyLogin");
+const { verifyLogin } = require("./src/auth/verifyLogin");
 
 const app = express();
 

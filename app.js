@@ -44,6 +44,7 @@ app.post("/sendOTP", async (req, res) => {
     try {
         const result = await sendOTP(req, db);
         res.json(result);
+        return
     } catch (error) {
         console.error(error);
 
@@ -51,6 +52,7 @@ app.post("/sendOTP", async (req, res) => {
             status: false,
             message: "Internal server error"
         });
+        return
     }
 });
 
@@ -65,6 +67,7 @@ app.post("/verifyOTP", async (req, res) => {
     try {
         const result = await verifyOTP(req, db);
         res.json(result);
+        return
 
     } catch (error) {
         console.error(error);
@@ -73,6 +76,7 @@ app.post("/verifyOTP", async (req, res) => {
             status: false,
             message: "Internal server error"
         });
+        return
     }
 });
 app.post("/createNewPassword", async (req, res) => {
@@ -89,6 +93,7 @@ app.post("/createNewPassword", async (req, res) => {
             status: false,
             message: "Email Required"
         })
+        return
     }
     const newPassword = req.body.newPassword
     if (!newPassword) {
@@ -96,6 +101,7 @@ app.post("/createNewPassword", async (req, res) => {
             status: false,
             message: "New Password Required"
         })
+        return
     }
 
     const createPassword = await createNewPass(db, newPassword, email)
@@ -118,6 +124,7 @@ app.post("/resetPassword", async (req, res) => {
             status: false,
             message: "Email Required"
         })
+        return
     }
     const newPassword = req.body.newPassword
     if (!newPassword) {
@@ -125,6 +132,7 @@ app.post("/resetPassword", async (req, res) => {
             status: false,
             message: "New Password Required"
         })
+        return
     }
 
     const purpose = req.body.purpose
@@ -133,25 +141,29 @@ app.post("/resetPassword", async (req, res) => {
             status: false,
             message: "Purpose Required"
         })
+        return
     }
 
     if (purpose == "sendOTP") {
-        const passResult = await resetPassword(req, db, newPassword, true)
+        const sendResult = await resetPassword(req, db, newPassword, true)
         res.json({
-            status: passResult.status,
-            message: passResult.message
+            status: sendResult.status,
+            message: sendResult.message
         })
+        return
     } else if (purpose == "verifyOTP") {
-        const passResult = await resetPassword(req, db, newPassword, false)
+        const resetResult = await resetPassword(req, db, newPassword, false)
         res.json({
-            status: passResult.status,
-            message: passResult.message
+            status: resetResult.status,
+            message: resetResult.message
         })
+        return
     } else {
         res.json({
             status: false,
             message: "Invalid Purpose"
         })
+        return
     }
 })
 app.post("/updatePassword", async (req, res) => {
@@ -168,6 +180,7 @@ app.post("/updatePassword", async (req, res) => {
             status: false,
             message: "Email Required"
         })
+        return
     }
     const newPassword = req.body.newPassword
     if (!newPassword) {
@@ -175,6 +188,7 @@ app.post("/updatePassword", async (req, res) => {
             status: false,
             message: "New Password Required"
         })
+        return
     }
 
     const oldPassword = req.body.oldPassword
@@ -183,12 +197,14 @@ app.post("/updatePassword", async (req, res) => {
             status: false,
             message: "Old Password Required"
         })
+        return
     }
     const result = await updatePassword(req, db, newPassword, oldPassword, email)
     res.json({
         status: result.status,
         message: result.message
     })
+    return
 })
 // Start server
 async function startServer() {

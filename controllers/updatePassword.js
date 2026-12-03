@@ -1,3 +1,5 @@
+const { updatePassword } = require("../src/auth/password/updatePassword");
+
 async function updatePasswordController(req, res) {
     if (req.body == undefined) {
         res.json({

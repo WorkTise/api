@@ -103,7 +103,6 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             }
         }
         try {
-
             const validPass = await bcrypt.compare(
                 password,
                 String(userInfo.password.hash)

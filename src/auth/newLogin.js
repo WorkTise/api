@@ -115,7 +115,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
                 }
             }
             const now = new Date()
-            const loginSessionDB = db.colection("loginSession")
+            const loginSessionDB = db.collection("loginSession")
             const loginExists = loginSessionDB.findOne({ userID: userInfo._id, devID: devID })
             const sessionId = crypto.randomBytes(32).toString("base64url");
             const sessionHash = await hashPassword(sessionId)
@@ -170,7 +170,6 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             }
 
         } catch (error) {
-            console.log(error)
             return {
                 status: false,
                 message: "Cannot login with this password"

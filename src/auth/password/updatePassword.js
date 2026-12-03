@@ -87,7 +87,7 @@ async function updatePassword(req, db, newPassword, oldPass, email) {
         };
 
     } catch (error) {
-
+        console.log(error)
         return {
             status: false,
             message: "Something went wrong while updating password"

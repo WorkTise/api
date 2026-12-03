@@ -170,6 +170,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             }
 
         } catch (error) {
+            console.log(error)
             return {
                 status: false,
                 message: "Cannot login with this password"

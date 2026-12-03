@@ -44,4 +44,22 @@ function validateAndroidID(andriodId) {
     return /^[0-9a-fA-F]{16}$/.test(andriodId)
 }
 
-module.exports = { validatePassword, hashPassword, validateAndroidID }
+function validateSessionId(sessionId) {
+    return typeof sessionId === "string" &&
+        /^[A-Za-z0-9_-]{43}$/.test(sessionId);
+}
+import { ObjectId } from "mongodb";
+
+function validateObjectId(id) {
+    return typeof id === "string" &&
+        /^[a-fA-F0-9]{24}$/.test(id) &&
+        ObjectId.isValid(id);
+}
+
+module.exports = {
+    validatePassword,
+    hashPassword,
+    validateAndroidID,
+    validateSessionId,
+    validateObjectId
+}

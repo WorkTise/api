@@ -1,0 +1,76 @@
+async function updatePassword(req, res) {
+    if (req.body == undefined) {
+        res.json({
+            status: false,
+            message: "Request body not defined"
+        })
+        return
+    }
+    const sessionID = req.body.sessionID
+    if (!sessionID) {
+        res.json({
+            status: false,
+            message: "SessionID Required"
+        })
+        return
+    }
+
+    if (!validateSessionId(sessionID)) {
+        res.json({
+            status: false,
+            message: "Invalid SessionID"
+        })
+        return
+    }
+
+    const userID = req.body.userID
+    if (!userID) {
+        res.json({
+            status: false,
+            message: "UserID Required"
+        })
+        return
+    }
+    if (!validateObjectId(userID)) {
+        res.json({
+            status: false,
+            message: "Invalid UserID"
+        })
+        return
+    }
+    const email = req.body.email?.trim().toLowerCase()
+    if (!email) {
+        res.json({
+            status: false,
+            message: "Email Required"
+        })
+        return
+    }
+    const newPassword = req.body.newPassword
+    if (!newPassword) {
+        res.json({
+            status: false,
+            message: "New Password Required"
+        })
+        return
+    }
+
+    const oldPassword = req.body.oldPassword
+    if (!oldPassword) {
+        res.json({
+            status: false,
+            message: "Old Password Required"
+        })
+        return
+    }
+    const result = await updatePassword(req, db, newPassword, oldPassword, email)
+    res.json({
+        status: result.status,
+        message: result.message
+    })
+    return
+}
+
+module.exports = {
+    updatePassword
+}

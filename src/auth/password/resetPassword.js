@@ -1,4 +1,4 @@
-const { validatePassword, hashPassword } = require("../../fun/password");
+const { validatePassword, hashPassword } = require("../../fun/commons");
 const { sendOTP } = require("../../services/sendOTP");
 const { verifyOTP } = require("../verifyOTP");
 async function resetPassword(req, db, newPassword, isSendOTP, reqEmail) {

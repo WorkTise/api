@@ -1,4 +1,4 @@
-const { validatePassword, hashPassword } = require("../../fun/password");
+const { validatePassword, hashPassword } = require("../../fun/commons");
 const bcrypt = require("bcrypt");
 
 async function updatePassword(req, db, newPassword, oldPass, email) {

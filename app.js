@@ -9,7 +9,7 @@ const { resetPassword } = require("./src/auth/password/resetPassword")
 const { updatePassword } = require("./src/auth/password/updatePassword");
 const { newLogin } = require("./src/auth/newLogin");
 const { verifyLogin } = require("./src/auth/verifyLogin");
-const { validateAndroidID } = require("./src/fun/password");
+const { validateAndroidID, validateSessionId } = require("./src/fun/commons");
 
 const app = express();
 
@@ -198,46 +198,7 @@ app.post("/resetPassword", async (req, res) => {
         return
     }
 })
-app.post("/updatePassword", async (req, res) => {
-    if (req.body == undefined) {
-        res.json({
-            status: false,
-            message: "Request body not defined"
-        })
-        return
-    }
-    const email = req.body.email?.trim().toLowerCase()
-    if (!email) {
-        res.json({
-            status: false,
-            message: "Email Required"
-        })
-        return
-    }
-    const newPassword = req.body.newPassword
-    if (!newPassword) {
-        res.json({
-            status: false,
-            message: "New Password Required"
-        })
-        return
-    }
 
-    const oldPassword = req.body.oldPassword
-    if (!oldPassword) {
-        res.json({
-            status: false,
-            message: "Old Password Required"
-        })
-        return
-    }
-    const result = await updatePassword(req, db, newPassword, oldPassword, email)
-    res.json({
-        status: result.status,
-        message: result.message
-    })
-    return
-})
 
 
 app.post("/login", async (req, res) => {
@@ -279,6 +240,82 @@ app.post("/login", async (req, res) => {
             break;
     }
 })
+
+// Need a Valid Session ID
+// app.post("/updatePassword", async (req, res) => {
+//     if (req.body == undefined) {
+//         res.json({
+//             status: false,
+//             message: "Request body not defined"
+//         })
+//         return
+//     }
+//     const sessionID = req.body.sessionID
+//     if (!sessionID) {
+//         res.json({
+//             status: false,
+//             message: "SessionID Required"
+//         })
+//         return
+//     }
+
+//     if (!validateSessionId(sessionID)) {
+//         res.json({
+//             status: false,
+//             message: "Invalid SessionID"
+//         })
+//         return
+//     }
+
+//     const userID = req.body.userID
+//     if (!userID) {
+//         res.json({
+//             status: false,
+//             message: "UserID Required"
+//         })
+//         return
+//     }
+//     if (!validateObjectId(userID)) {
+//         res.json({
+//             status: false,
+//             message: "Invalid UserID"
+//         })
+//         return
+//     }
+//     const email = req.body.email?.trim().toLowerCase()
+//     if (!email) {
+//         res.json({
+//             status: false,
+//             message: "Email Required"
+//         })
+//         return
+//     }
+//     const newPassword = req.body.newPassword
+//     if (!newPassword) {
+//         res.json({
+//             status: false,
+//             message: "New Password Required"
+//         })
+//         return
+//     }
+
+//     const oldPassword = req.body.oldPassword
+//     if (!oldPassword) {
+//         res.json({
+//             status: false,
+//             message: "Old Password Required"
+//         })
+//         return
+//     }
+//     const result = await updatePassword(req, db, newPassword, oldPassword, email)
+//     res.json({
+//         status: result.status,
+//         message: result.message
+//     })
+//     return
+// })
+app.post("/updatePassword", updatePassword)
+
 // Start server
 async function startServer() {
     try {

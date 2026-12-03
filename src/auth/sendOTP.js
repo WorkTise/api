@@ -14,6 +14,8 @@ async function sendOTPMail(email, otp) {
                 <p>Your verification code is:</p>
                 <h1>${otp}</h1>
                 <p>This code expires in ${EXPIRES_IN_STR}.</p>
+                <p>Please do not share it with anyone.</p>
+                <p>If you have generated OTP report this to worktise</p>
             `
         });
 

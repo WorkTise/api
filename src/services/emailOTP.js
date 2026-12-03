@@ -16,7 +16,7 @@ async function emailOTP(req, db, purpose) {
 
         const otp = crypto.randomInt(100000, 1000000).toString();
         const otpHash = await bcrypt.hash(otp, 12);
-
+        var otpPurpose = purpose
         const now = new Date();
         await otpDb.updateOne(
             { email: reqEmail, purpose: otpPurpose },
@@ -35,7 +35,7 @@ async function emailOTP(req, db, purpose) {
         const mailResult = await sendOTPMail(reqEmail, otp);
 
         if (!mailResult.status) {
-            await otpDb.deleteOne({ reqEmail, purpose: "registration" });
+            await otpDb.deleteOne({ reqEmail, purpose: otpPurpose });
             return {
                 status: false,
                 message: mailResult.message

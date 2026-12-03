@@ -1,4 +1,4 @@
-async function updatePassword(req, res) {
+async function updatePasswordController(req, res) {
     if (req.body == undefined) {
         res.json({
             status: false,
@@ -72,5 +72,5 @@ async function updatePassword(req, res) {
 }
 
 module.exports = {
-    updatePassword
+    updatePasswordController
 }

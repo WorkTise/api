@@ -10,6 +10,7 @@ const { updatePassword } = require("./src/auth/password/updatePassword");
 const { newLogin } = require("./src/auth/newLogin");
 const { verifyLogin } = require("./src/auth/verifyLogin");
 const { validateAndroidID, validateSessionId } = require("./src/fun/commons");
+const { updatePasswordController } = require("./controllers/updatePassword");
 
 const app = express();
 
@@ -314,7 +315,7 @@ app.post("/login", async (req, res) => {
 //     })
 //     return
 // })
-app.post("/updatePassword", updatePassword)
+app.post("/updatePassword", updatePasswordController)
 
 // Start server
 async function startServer() {

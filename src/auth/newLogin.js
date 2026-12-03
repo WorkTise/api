@@ -7,14 +7,14 @@ async function newLogin(req, db) {
     if (!loginMethod) {
         return {
             status: false,
-            message: "Login method not defined"
+            message: "Login method not defined aka loginMethod"
         }
     }
     const devID = req.body.devID
     if (!devID) {
         return {
             status: false,
-            message: "Device ID not defined"
+            message: "Device ID not defined aka devID"
         }
     }
 
@@ -22,7 +22,7 @@ async function newLogin(req, db) {
     if (!loginAuth) {
         return {
             status: false,
-            message: "Login auth method not defined"
+            message: "Login auth method not defined aka authMethod"
         }
     }
     if (!["password", "otp"].includes(loginAuth) && loginMethod !== "google") {

@@ -52,6 +52,7 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
         userID: userCreated.insertedId,
         devID: devID,
         logAt: now,
+        expiresAt: now.getTime(now + 7 * TIME.DAY),
         lastSeen: {
             lat: lat,
             long: long,

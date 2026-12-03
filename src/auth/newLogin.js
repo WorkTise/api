@@ -119,7 +119,11 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             const loginSessionDB = db.collection("loginSession")
             const loginExists = loginSessionDB.findOne({ userID: userInfo._id, devID: devID })
             const sessionId = crypto.randomBytes(32).toString("base64url");
-            const sessionHash = await hashPassword(sessionId)
+            const sessionHash = crypto
+                .createHash("sha256")
+                .update(sessionId)
+                .digest("hex");
+
             if (loginExists) {
                 const update = loginSessionDB.updateOne(
                     { userID: userInfo._id },
@@ -149,7 +153,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             } else {
                 const newLoginSession = loginSessionDB.insertOne({
                     userID: userInfo._id,
-                    hash: sessionHash,
+                    hash: String(sessionHash),
                     lastSeen: {
                         lat: lat,
                         long: long,
@@ -166,7 +170,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
                 }
                 return {
                     status: true,
-                    message: sessionId + "," + userInfo._id
+                    message: String(sessionId) + "," + userInfo._id.toString()
                 }
             }
 

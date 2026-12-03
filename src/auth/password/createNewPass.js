@@ -1,3 +1,4 @@
+const { TIME } = require("../../config/vars");
 const { validatePassword, hashPassword } = require("../../fun/password")
 async function createNewPass(db, newPassword, email, devID, long, lat) {
     const vOTP = db.collection("verifiedOTP")

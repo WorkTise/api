@@ -1,3 +1,5 @@
+const { DAY } = require("express-rate-limit");
+
 const TIME = Object.freeze({
     MINUTE: 60 * 1000,
     HOUR: 60 * 60 * 1000,
@@ -12,7 +14,8 @@ const SECURITY = Object.freeze({
     OTP_MAX_ATTEMPTS: 5,
     OTP_COUNT: 6,
     LOGIN_ATTEMPTS: 7,
-    BLOCK_LOGIN_ATTEMPTS: 10
+    BLOCK_LOGIN_ATTEMPTS: 10,
+    LOGGED_DURATION: 7 * TIME.DAY
 });
 
 module.exports = { TIME, SECURITY };

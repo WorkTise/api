@@ -48,7 +48,7 @@ async function updatePassword(req, db, newPassword, oldPass, email) {
         // Verify new password is not new password
         const newSame = await bcrypt.compare(
             newPassword,
-            userCreds.passwordHash
+            userInfo.password.hash
         );
 
         if (newSame) {

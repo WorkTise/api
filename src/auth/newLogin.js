@@ -1,6 +1,7 @@
 const { validatePassword, hashPassword } = require("../fun/commons")
 const bcrypt = require("bcrypt");
 const { sendOTP } = require("../services/sendOTP");
+const { crypto } = require("crypto")
 
 async function newLogin(req, db) {
     const loginMethod = req.body.loginMethod

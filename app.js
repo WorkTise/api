@@ -113,10 +113,11 @@ app.post("/createNewPassword", async (req, res) => {
     }
 
     if (!validateAndroidID(devID)) {
-        return {
+        res.json({
             status: false,
             message: "Invalid Device ID"
-        }
+        })
+        return
     }
     const email = req.body.email?.trim().toLowerCase()
     if (!email) {

@@ -3,7 +3,13 @@ const { sendOTP } = require("../../services/sendOTP");
 const { verifyOTP } = require("../verifyOTP");
 async function resetPassword(req, db, newPassword, isSendOTP, reqEmail) {
     const users = db.collection("users");
-
+    const otpMedium = req.body.medium
+    if (!otpMedium) {
+        return{
+            status : false,
+            message: "Specify OTP medium e.g phone, email, wmobile"
+        }
+    }
     const userExist = await users.findOne({ email: reqEmail })
     if (!userExist) {
         return { status: false, message: "No Account Found" };

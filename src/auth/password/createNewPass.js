@@ -1,6 +1,6 @@
 const { validatePassword, hashPassword } = require("../../fun/password")
 async function createNewPass(db, newPassword, email, devID, long, lat) {
-    const vOTP = db.collection("verifiedwithOTP")
+    const vOTP = db.collection("verifiedOTP")
 
     const userInfo = await vOTP.findOne({ email: email, purpose: "registration" })
     if (!userInfo) {

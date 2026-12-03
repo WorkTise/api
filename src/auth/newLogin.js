@@ -105,7 +105,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
         try {
             const validPass = await bcrypt.compare(
                 password,
-                String(userInfo.password.hash)
+                userInfo.password.hash
             );
 
             if (!validPass) {
@@ -165,11 +165,12 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
                 }
                 return {
                     status: true,
-                    message: sessionId + "," + userInfo.UserID
+                    message: sessionId + "," + userInfo._id
                 }
             }
 
         } catch (error) {
+            console.log(error)
             return {
                 status: false,
                 message: "Cannot login with this password"

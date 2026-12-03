@@ -10,12 +10,12 @@ async function sendOTPMail(email, otp) {
             subject: "Your Worktise verification code",
             text: `Your OTP is ${otp}. It expires in 10 minutes.`,
             html: `
-                <h2>Worktise verification</h2>
+                <h2>Worktise OTP Verification</h2>
                 <p>Your verification code is:</p>
                 <h1>${otp}</h1>
                 <p>This code expires in ${EXPIRES_IN_STR}.</p>
                 <p>Please do not share it with anyone.</p>
-                <p>If you have generated OTP report this to worktise</p>
+                <p>If you haven't generated this OTP report this to worktise</p>
             `
         });
 

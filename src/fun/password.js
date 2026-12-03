@@ -40,4 +40,8 @@ async function hashPassword(password) {
     return await bcrypt.hash(password, saltRounds);
 }
 
-module.exports = { validatePassword, hashPassword }
+function validateAndroidID(andriodId) {
+    return /^[0-9a-fA-F]{16}$/.test(andriodId)
+}
+
+module.exports = { validatePassword, hashPassword, validateAndroidID }

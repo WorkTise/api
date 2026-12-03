@@ -9,6 +9,7 @@ const { resetPassword } = require("./src/auth/password/resetPassword")
 const { updatePassword } = require("./src/auth/password/updatePassword");
 const { newLogin } = require("./src/auth/newLogin");
 const { verifyLogin } = require("./src/auth/verifyLogin");
+const { validateAndroidID } = require("./src/fun/password");
 
 const app = express();
 
@@ -109,6 +110,13 @@ app.post("/createNewPassword", async (req, res) => {
             message: "Device ID not given"
         })
         return
+    }
+
+    if (!validateAndroidID(devID)) {
+        return {
+            status: false,
+            message: "Invalid Device ID"
+        }
     }
     const email = req.body.email?.trim().toLowerCase()
     if (!email) {

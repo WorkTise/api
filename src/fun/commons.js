@@ -1,5 +1,5 @@
 const bcrypt = require("bcrypt")
-import { ObjectId } from "mongodb";
+const { ObjectId } = require("mongodb");
 function validatePassword(password) {
     const errors = [];
 

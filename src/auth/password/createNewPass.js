@@ -32,7 +32,7 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
             email: email,
             verifiedAt: userInfo.verifiedAt,
             loginMethod: "password",
-            passwordHash: {
+            password: {
                 hash: passHash,
                 updatedAt: now,
                 failedAttempts: 0

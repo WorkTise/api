@@ -1,4 +1,4 @@
-const { validatePassword } = require("../fun/password")
+const { validatePassword, hashPassword } = require("../fun/password")
 const bcrypt = require("bcrypt");
 const { sendOTP } = require("../services/sendOTP");
 
@@ -41,9 +41,9 @@ async function newLogin(req, db) {
         }
         var lWithEmail = {}
         if (loginAuth == "password") {
-            lWithEmail = loginWithEmail(req, db, true, email)
+            lWithEmail = loginWithEmail(req, db, true, email, devID)
         } else {
-            lWithEmail = loginWithEmail(req, db, false, email)
+            lWithEmail = loginWithEmail(req, db, false, email, devID)
         }
         return lWithEmail
     } else if (loginMethod == "google") {
@@ -72,7 +72,7 @@ async function newLogin(req, db) {
 
 }
 
-async function loginWithEmail(req, db, usingPassword, email) {
+async function loginWithEmail(req, db, usingPassword, email, devID) {
     var lat = req.body.lat
     var long = req.body.long
     if (!lat || !long) {
@@ -117,19 +117,21 @@ async function loginWithEmail(req, db, usingPassword, email) {
             }
             const now = new Date()
             const loginSessionDB = db.colection("loginSession")
-            const loginExists = loginSessionDB.findOne({ userID: userInfo._id })
+            const loginExists = loginSessionDB.findOne({ userID: userInfo._id, devID: devID })
+            const sessionId = crypto.randomBytes(32).toString("base64url");
+            const sessionHash = await hashPassword(sessionId)
             if (loginExists) {
                 const update = loginSessionDB.updateOne(
                     { userID: userInfo._id },
                     {
                         $set: {
+                            hash: sessionHash,
                             lastSeen: {
                                 lat: lat,
                                 long: long,
                                 time: now
                             },
-                            logDate: now,
-                            devID: req.body.devID
+                            logDate: now
                         }
                     }
                 )
@@ -147,6 +149,7 @@ async function loginWithEmail(req, db, usingPassword, email) {
             } else {
                 const newLoginSession = loginSessionDB.insertOne({
                     userID: userInfo._id,
+                    hash: sessionHash,
                     lastSeen: {
                         lat: lat,
                         long: long,
@@ -163,7 +166,7 @@ async function loginWithEmail(req, db, usingPassword, email) {
                 }
                 return {
                     status: true,
-                    message: newLoginSession.insertedId.toString() + "," + userInfo.UserID
+                    message: sessionId + "," + userInfo.UserID
                 }
             }
 

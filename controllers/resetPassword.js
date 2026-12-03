@@ -1,6 +1,7 @@
 const { resetPassword } = require("../src/auth/password/resetPassword")
 
 async function resetPasswordController(req, res) {
+    const db = req.app.locals.db;
     if (req.body == undefined) {
         res.json({
             status: false,

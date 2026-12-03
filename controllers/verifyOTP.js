@@ -1,6 +1,7 @@
 const { verifyOTP } = require("../src/auth/verifyOTP");
 
 async function verifyOTPController(req, res) {
+    const db = req.app.locals.db;
     if (req.body == undefined) {
         res.json({
             status: false,

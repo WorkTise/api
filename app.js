@@ -46,6 +46,7 @@ app.post("/updatePassword", updatePasswordController)
 async function startServer() {
     try {
         db = await connectDB();
+        app.locals.db = db;
 
         app.listen(process.env.PORT || 3000, "127.0.0.1", () => {
             console.log("Express server running");

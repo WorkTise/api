@@ -3,6 +3,7 @@ const { createNewPass } = require("../src/auth/password/createNewPass")
 const { validateAndroidID } = require("../src/fun/commons");
 
 async function newPasswordController(req, res) {
+    const db = req.app.locals.db;
     if (req.body == undefined) {
         res.json({
             status: false,

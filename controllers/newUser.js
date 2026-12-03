@@ -1,6 +1,7 @@
 const { sendOTP } = require("../src/services/sendOTP");
 
 async function newUserController(req, res) {
+    const db = req.app.locals.db;
     if (req.body == undefined) {
         res.json({
             status: false,

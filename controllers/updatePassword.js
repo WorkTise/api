@@ -1,6 +1,7 @@
 const { updatePassword } = require("../src/auth/password/updatePassword");
 
 async function updatePasswordController(req, res) {
+    const db = req.app.locals.db;
     if (req.body == undefined) {
         res.json({
             status: false,

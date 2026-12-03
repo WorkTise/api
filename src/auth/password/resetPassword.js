@@ -5,8 +5,8 @@ async function resetPassword(req, db, newPassword, isSendOTP, reqEmail) {
     const users = db.collection("users");
     const otpMedium = req.body.medium
     if (!otpMedium) {
-        return{
-            status : false,
+        return {
+            status: false,
             message: "Specify OTP medium e.g phone, email, wmobile"
         }
     }
@@ -15,7 +15,7 @@ async function resetPassword(req, db, newPassword, isSendOTP, reqEmail) {
         return { status: false, message: "No Account Found" };
     }
     if (isSendOTP) {
-        const sendOTPMail = await sendOTP(req, db, "reset")
+        const sendOTPMail = await sendOTP(req, db, otpMedium, "reset")
         return {
             status: sendOTPMail.status,
             message: sendOTPMail.message

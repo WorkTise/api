@@ -16,28 +16,11 @@ async function loginController(req, res) {
             message: "Purpose Needed"
         })
     }
-    switch (purpose) {
-        case "newLogin":
-            const nLogin = await newLogin(req, db)
-            res.json({
-                status: String(nLogin.status),
-                message: String(nLogin.message)
-            })
-            break;
-        case "verifyLogin":
-            const vLogin = await verifyLogin(req, db)
-            res.json({
-                status: String(vLogin.status),
-                message: String(vLogin.message)
-            })
-            break;
-        default:
-            res.json({
-                status: false,
-                message: "Unknown Purpose"
-            })
-            break;
-    }
+    const nLogin = await newLogin(req, db)
+    res.json({
+        status: String(nLogin.status),
+        message: String(nLogin.message)
+    })
 }
 
 module.exports = { loginController }

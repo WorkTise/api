@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt")
+import { ObjectId } from "mongodb";
 function validatePassword(password) {
     const errors = [];
 
@@ -48,7 +49,7 @@ function validateSessionId(sessionId) {
     return typeof sessionId === "string" &&
         /^[A-Za-z0-9_-]{43}$/.test(sessionId);
 }
-import { ObjectId } from "mongodb";
+
 
 function validateObjectId(id) {
     return typeof id === "string" &&

@@ -1,7 +1,7 @@
 const { validatePassword, hashPassword } = require("../fun/commons")
 const bcrypt = require("bcrypt");
 const { sendOTP } = require("../services/sendOTP");
-const { crypto } = require("crypto")
+const crypto = require("node:crypto");
 
 async function newLogin(req, db) {
     const loginMethod = req.body.loginMethod
@@ -118,6 +118,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             const now = new Date()
             const loginSessionDB = db.collection("loginSession")
             const loginExists = loginSessionDB.findOne({ userID: userInfo._id, devID: devID })
+            crypto.randomBytes
             const sessionId = crypto.randomBytes(32).toString("base64url");
             const sessionHash = await hashPassword(sessionId)
             if (loginExists) {

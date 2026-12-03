@@ -117,7 +117,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             }
             const now = new Date()
             const loginSessionDB = db.collection("loginSession")
-            const loginExists = loginSessionDB.findOne({ userID: userInfo._id, devID: devID })
+            const loginExists = await loginSessionDB.findOne({ userID: userInfo._id, devID: devID })
             const sessionId = crypto.randomBytes(32).toString("base64url");
             const sessionHash = crypto
                 .createHash("sha256")
@@ -151,7 +151,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
                 }
 
             } else {
-                const newLoginSession = loginSessionDB.insertOne({
+                const newLoginSession = await loginSessionDB.insertOne({
                     userID: userInfo._id,
                     hash: String(sessionHash),
                     lastSeen: {

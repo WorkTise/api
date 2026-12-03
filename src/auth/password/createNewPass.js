@@ -49,7 +49,7 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
     //Automatic Login on account creation
     const loginSession = db.collection("loginSessions")
     const sessionCreated = loginSession.insertOne({
-        userID: userCreated.insertedId.toString(),
+        userID: userCreated.insertedId,
         devID: devID,
         logAt: now,
         lastSeen: {
@@ -66,7 +66,7 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
     } else {
         return {
             status: true,
-            message: sessionCreated.insertedId.toString()
+            message: String(sessionCreated.insertedId)
         }
     }
 

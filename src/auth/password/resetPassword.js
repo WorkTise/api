@@ -1,39 +1,29 @@
 const { validatePassword, hashPassword } = require("../../fun/commons");
 const { sendOTP } = require("../../services/sendOTP");
 const { verifyOTP } = require("../verifyOTP");
-async function resetPassword(req, db, newPassword, isSendOTP, reqEmail) {
+async function resetPassword(req, db, newPassword, isSendOTP, username, usernameType) {
     const users = db.collection("users");
-    const otpMedium = req.body.medium
-    if (!otpMedium) {
-        return {
-            status: false,
-            message: "Specify OTP medium e.g phone, email, wmobile"
-        }
-    }
-    const userExist = await users.findOne({ email: reqEmail })
+    const userExist = await users.findOne({ [usernameType]: username })
     if (!userExist) {
         return { status: false, message: "No Account Found" };
     }
     if (isSendOTP) {
-        const sendOTPMail = await sendOTP(req, db, otpMedium, "reset")
+        const sendOTPMail = await sendOTP(req, db, usernameType, "reset")
         return {
             status: sendOTPMail.status,
             message: sendOTPMail.message
         }
     } else {
-        const verifyOTP = await verifyForgotOTP(req, db, newPassword)
+        const verifyOTP = await verifyForgotOTP(req, db, newPassword, username, usernameType)
         return {
             status: verifyOTP.status,
             message: verifyOTP.message
         }
     }
-
 }
 
 
-async function verifyForgotOTP(req, db, newPassword) {
-
-    const email = req.body.email?.trim().toLowerCase();
+async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
     const verifyWithOTP = await verifyOTP(req, db)
     if (!verifyWithOTP.status) {
         return {
@@ -50,7 +40,7 @@ async function verifyForgotOTP(req, db, newPassword) {
     }
 
     const users = db.collection("users");
-    const userInfo = await users.findOne({ email: email })
+    const userInfo = await users.findOne({ [usernameType]: username })
     if (!userInfo) {
         return {
             status: false,

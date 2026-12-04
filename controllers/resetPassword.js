@@ -9,14 +9,28 @@ async function resetPasswordController(req, res) {
         })
         return
     }
-    const email = req.body.email?.trim().toLowerCase()
-    if (!email) {
+
+    const usernameType = req.body.usernameType
+    if (!usernameType) {
         res.json({
             status: false,
-            message: "Email Required"
+            message: "Username Type Required"
         })
         return
     }
+    var userName = req.body.username
+    if (!userName) {
+        res.json({
+            status: false,
+            message: "Username Required e.g email address or phone"
+        })
+        return
+    }
+
+    if (usernameType == "email") {
+        userName = userName.trim().toLowerCase()
+    }
+
     const newPassword = req.body.newPassword
     if (!newPassword) {
         res.json({
@@ -36,14 +50,14 @@ async function resetPasswordController(req, res) {
     }
 
     if (purpose == "sendOTP") {
-        const sendResult = await resetPassword(req, db, newPassword, true, email)
+        const sendResult = await resetPassword(req, db, newPassword, true, userName, usernameType)
         res.json({
             status: sendResult.status,
             message: sendResult.message
         })
         return
     } else if (purpose == "verifyOTP") {
-        const resetResult = await resetPassword(req, db, newPassword, false, email)
+        const resetResult = await resetPassword(req, db, newPassword, false, userName, usernameType)
         res.json({
             status: resetResult.status,
             message: resetResult.message

@@ -1,7 +1,7 @@
 const { validatePassword, hashPassword } = require("../../fun/commons");
 const bcrypt = require("bcrypt");
 
-async function updatePassword(req, db, newPassword, oldPass, email) {
+async function updatePassword(req, db, newPassword, oldPass, username, usernameType) {
     try {
         var oldPassword = String(oldPass)
         const vOPassword = validatePassword(oldPassword);
@@ -23,7 +23,7 @@ async function updatePassword(req, db, newPassword, oldPass, email) {
 
         const users = db.collection("users");
 
-        const userInfo = await users.findOne({ email });
+        const userInfo = await users.findOne({ [usernameType]: username });
 
         if (!userInfo) {
             return {

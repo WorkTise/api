@@ -41,14 +41,27 @@ async function updatePasswordController(req, res) {
         })
         return
     }
-    const email = req.body.email?.trim().toLowerCase()
-    if (!email) {
+    const usernameType = req.body.usernameType
+    if (!usernameType) {
         res.json({
             status: false,
-            message: "Email Required"
+            message: "Username Type Required"
         })
         return
     }
+    var username = req.body.username
+    if (!username) {
+        res.json({
+            status: false,
+            message: "Username Required e.g email address or phone"
+        })
+        return
+    }
+
+    if (usernameType == "email") {
+        username = username.trim().toLowerCase()
+    }
+
     const newPassword = req.body.newPassword
     if (!newPassword) {
         res.json({
@@ -66,7 +79,7 @@ async function updatePasswordController(req, res) {
         })
         return
     }
-    const result = await updatePassword(req, db, newPassword, oldPassword, email)
+    const result = await updatePassword(req, db, newPassword, oldPassword, username, usernameType)
     res.json({
         status: result.status,
         message: result.message

@@ -44,7 +44,7 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
         };
     }
 
-    const reusingPassword = bcrypt.compare(
+    const reusingPassword = await bcrypt.compare(
         newPassword,
         userInfo.password.hash
     )

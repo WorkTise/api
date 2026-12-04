@@ -28,7 +28,7 @@ async function resetPassword(req, db, newPassword, isSendOTP, username, username
 
 async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
 
-    const verifyWithOTP = await verifyOTPreturn(req, db, false)
+    const verifyWithOTP = await verifyOTP(req, db, false)
     if (!verifyWithOTP.status) {
         return {
             status: false,

@@ -92,7 +92,7 @@ async function verifyOTP(req, db) {
                 message: "OTP already used or expired"
             };
         }
-        const alreadyVerified = await verifiedOTP.findOne({ [usernameType]: usernameString, purpose: record.purpose })
+        const alreadyVerified = await verifiedOTP.findOne({ [usernameType]: username, purpose: record.purpose })
         if (alreadyVerified) {
             await verifiedOTP.updateOne(
                 { _id: alreadyVerified._id },

@@ -35,6 +35,12 @@ async function verifyLoginController(req, res) {
     const userInfo = usersDB.findOne({
         [usernameType]: username,
     })
+    if (!userInfo) {
+        res.json({
+            status: false,
+            message: "Account Not Found"
+        })
+    }
     var lat = req.body.lat
     var long = req.body.long
     if (!lat || !long) {

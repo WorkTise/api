@@ -32,23 +32,13 @@ async function verifyOTP(req, db) {
             };
         }
 
-        var usernameString = ""
-        if (usernameType == "email") {
-            usernameString = username.trim().toLowerCase()
-        } else if (usernameType == "phone" || usernameType == "wphone") {
-            usernameString = String(username)
-        } else {
-            return {
-                status: false,
-                message: "Invalid Username Type e.g phone|email|wphone"
-            }
-        }
+
         const now = new Date();
         const otpDb = db.collection("OTP");
         const verifiedOTP = db.collection("verifiedOTP");
 
         const record = await otpDb.findOne({
-            [usernameType]: [usernameString]
+            [usernameType]: username
         });
 
         if (!record) {
@@ -102,7 +92,7 @@ async function verifyOTP(req, db) {
                 message: "OTP already used or expired"
             };
         }
-        const alreadyVerified = await verifiedOTP.findOne({ usernameType: usernameString, purpose: record.purpose })
+        const alreadyVerified = await verifiedOTP.findOne({ [usernameType]: usernameString, purpose: record.purpose })
         if (alreadyVerified) {
             await verifiedOTP.updateOne(
                 { _id: alreadyVerified._id },
@@ -115,7 +105,7 @@ async function verifyOTP(req, db) {
             )
         } else {
             await verifiedOTP.insertOne({
-                [usernameType]: usernameString,
+                [usernameType]: username,
                 verifiedAt: new Date(),
                 expiresAt: new Date(now.getTime() + SECURITY.OTP_VERIFIED_TILL),
                 purpose: record.purpose

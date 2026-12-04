@@ -4,8 +4,8 @@ const { sendOTP } = require("../services/sendOTP");
 const crypto = require("node:crypto");
 
 async function newLogin(req, db) {
-    const loginMethod = req.body.loginMethod
-    if (!loginMethod) {
+    const usernameType = req.body.loginMethod
+    if (!usernameType) {
         return {
             status: false,
             message: "Login method not defined aka loginMethod"
@@ -19,20 +19,9 @@ async function newLogin(req, db) {
         }
     }
 
-    const loginAuth = req.body.authMethod
-    if (!loginAuth) {
-        return {
-            status: false,
-            message: "Login auth method not defined aka authMethod"
-        }
-    }
-    if (!["password", "otp"].includes(loginAuth) && loginMethod !== "google") {
-        return {
-            status: false,
-            message: "Unknown login auth method"
-        };
-    }
-    if (loginMethod == "email") {
+    const usingOTP = req.body.usingOTP
+
+    if (usernameType == "email") {
         const email = req.body.email
         if (!email) {
             return {
@@ -41,15 +30,15 @@ async function newLogin(req, db) {
             }
         }
         var lWithEmail = {}
-        if (loginAuth == "password") {
-            lWithEmail = createLogin(req, db, true, email, devID, loginMethod)
+        if (!usingOTP) {
+            lWithEmail = createLogin(req, db, true, email, devID, usernameType)
         } else {
-            lWithEmail = createLogin(req, db, false, email, devID, loginMethod)
+            lWithEmail = createLogin(req, db, false, email, devID, usernameType)
         }
         return lWithEmail
-    } else if (loginMethod == "google") {
+    } else if (usernameType == "google") {
 
-    } else if (loginMethod == "phone") {
+    } else if (usernameType == "phone") {
         const phone = req.body.phone
         if (!phone) {
             return {
@@ -58,13 +47,13 @@ async function newLogin(req, db) {
             }
         }
         var lWithPhone = {}
-        if (loginAuth == "password") {
-            lWithPhone = createLogin(req, db, true, phone, devID, loginMethod)
+        if (!usingOTP) {
+            lWithPhone = createLogin(req, db, true, phone, devID, usernameType)
         } else {
-            lWithPhone = createLogin(req, db, false, phone, devID, loginMethod)
+            lWithPhone = createLogin(req, db, false, phone, devID, usernameType)
         }
         return lWithPhone
-    } else if (loginMethod == "wphone") {
+    } else if (usernameType == "wphone") {
         const wphone = req.body.wphone
         if (!wphone) {
             return {
@@ -73,7 +62,7 @@ async function newLogin(req, db) {
             }
         }
         var lWithPhone = {}
-        lWithPhone = createLogin(req, db, false, wphone, devID, loginMethod)
+        lWithPhone = createLogin(req, db, false, wphone, devID, usernameType)
         return lWithPhone
     } else {
         return {

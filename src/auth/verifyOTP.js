@@ -35,7 +35,7 @@ async function verifyOTP(req, db, consume = true) {
 
         const now = new Date();
         const otpDb = db.collection("OTP");
-        const verifiedOTP = db.collection("verifiedOTP");
+        const verifiedOTPDB = db.collection("verifiedOTP");
 
         const record = await otpDb.findOne({
             [usernameType]: username
@@ -94,9 +94,10 @@ async function verifyOTP(req, db, consume = true) {
             }
         }
 
-        const alreadyVerified = await verifiedOTP.findOne({ [usernameType]: username, purpose: record.purpose })
+        const alreadyVerified = await verifiedOTPDB.findOne({ [usernameType]: username, purpose: record.purpose })
+        var verifiedOTPID = alreadyVerified._id.toString()
         if (alreadyVerified) {
-            await verifiedOTP.updateOne(
+            await verifiedOTPDB.updateOne(
                 { _id: alreadyVerified._id },
                 {
                     $set: {
@@ -106,16 +107,18 @@ async function verifyOTP(req, db, consume = true) {
                 }
             )
         } else {
-            await verifiedOTP.insertOne({
+            const verifiedOTPIN = await verifiedOTPDB.insertOne({
                 [usernameType]: username,
                 verifiedAt: new Date(),
                 expiresAt: new Date(now.getTime() + SECURITY.OTP_VERIFIED_TILL),
                 purpose: record.purpose
             });
+
+            verifiedOTPID = verifiedOTPIN.insertedId.toString()
         }
         return {
             status: true,
-            message: String(record._id)
+            message: String(record._id) + "," + String(verifiedOTPID)
         };
 
     } catch (error) {

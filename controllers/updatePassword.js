@@ -1,4 +1,5 @@
 const { updatePassword } = require("../src/auth/password/updatePassword");
+const { validateSessionId } = require("../src/fun/commons");
 
 async function updatePasswordController(req, res) {
     const db = req.app.locals.db;

@@ -93,7 +93,7 @@ async function createLogin(req, db, usingPassword, loginKey, devID, loginMethod)
     }
 
     const users = db.collection("users")
-    const userInfo = await users.findOne({ loginMethod: loginKey })
+    const userInfo = await users.findOne({ [loginMethod]: loginKey })
     if (!userInfo) {
         return {
             status: false,

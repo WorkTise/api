@@ -95,8 +95,9 @@ async function verifyOTP(req, db, consume = true) {
         }
 
         const alreadyVerified = await verifiedOTPDB.findOne({ [usernameType]: username, purpose: record.purpose })
-        var verifiedOTPID = alreadyVerified._id.toString()
+        var verifiedOTPID = ""
         if (alreadyVerified) {
+            verifiedOTPID = alreadyVerified._id.toString()
             await verifiedOTPDB.updateOne(
                 { _id: alreadyVerified._id },
                 {

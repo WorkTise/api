@@ -1,4 +1,4 @@
-const { TIME } = require("../../config/vars");
+const { TIME, SECURITY } = require("../../config/vars");
 const { validatePassword, hashPassword } = require("../../fun/commons")
 async function createNewPass(db, newPassword, email, devID, long, lat) {
     const vOTP = db.collection("verifiedOTP")
@@ -53,7 +53,7 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
         userID: userCreated.insertedId,
         devID: devID,
         logAt: now,
-        expiresAt: new Date(now.getTime() + LOGGED_DURATION),
+        expiresAt: new Date(now.getTime() + SECURITY.LOGGED_DURATION),
         lastSeen: {
             lat: lat,
             long: long,

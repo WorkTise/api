@@ -7,10 +7,10 @@ async function verifyLoginController(req, res) {
     }
     const devID = req.body.devID
     if (!devID) {
-        return {
+        res.json({
             status: false,
             message: "Device ID not defined aka devID"
-        }
+        })
     }
     const otpVerified = await verifyOTP(req, db)
     if (!otpVerified.status) {

@@ -35,7 +35,7 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
             message: String(verifyWithOTP.message)
         }
     }
-    const verifyOTP = verifyWithOTP.split(",")
+    var verifyOTP = verifyWithOTP.split(",")
 
     const passwordValidate = validatePassword(newPassword)
     if (!passwordValidate.valid) {

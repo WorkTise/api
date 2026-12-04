@@ -27,6 +27,14 @@ async function resetPassword(req, db, newPassword, isSendOTP, username, username
 
 
 async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
+
+    const verifyWithOTP = await verifyOTP(req, db, false)
+    if (!verifyWithOTP.status) {
+        return {
+            status: false,
+            message: String(verifyWithOTP.message)
+        }
+    }
     const passwordValidate = validatePassword(newPassword)
     if (!passwordValidate.valid) {
         return {
@@ -54,14 +62,6 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
             message: "Cannot use Old Password"
         };
     }
-    const verifyWithOTP = await verifyOTP(req, db)
-    if (!verifyWithOTP.status) {
-        return {
-            status: false,
-            message: String(verifyWithOTP.message)
-        }
-    }
-
     const now = new Date()
     const passwordHash = await hashPassword(newPassword)
     const updatePassword = await users.updateOne(
@@ -83,10 +83,24 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
             message: "Cannot Update Password"
         };
     } else {
-        return {
-            status: true,
-            message: "Password Updated Successfully"
+
+        const otpDb = db.collection("OTP")
+        const consumed = await otpDb.deleteOne({
+            _id: verifyWithOTP.message
+        });
+
+        if (consumed) {
+            return {
+                status: true,
+                message: "Password Updated Successfully,OTP cannot be consumed"
+            };
+        } else {
+            return {
+                status: true,
+                message: "Password Updated Successfully"
+            }
         }
+
     }
 
 

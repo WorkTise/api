@@ -1,7 +1,7 @@
 const bcrypt = require("bcrypt");
 const { SECURITY } = require("../config/vars")
 
-async function verifyOTP(req, db) {
+async function verifyOTP(req, db, consume = true) {
     try {
         var otp = req.body.otp;
         if (!otp) {
@@ -77,21 +77,23 @@ async function verifyOTP(req, db) {
                 message: "Invalid OTP"
             };
         }
+        if (consume) {
+            // Consume OTP only if it is still valid and unused.
+            const consumed = await otpDb.deleteOne({
+                _id: record._id,
+                otpHash: record.otpHash,
+                expiresAt: { $gt: new Date() },
+                attempts: { $lt: 5 }
+            });
 
-        // Consume OTP only if it is still valid and unused.
-        const consumed = await otpDb.deleteOne({
-            _id: record._id,
-            otpHash: record.otpHash,
-            expiresAt: { $gt: new Date() },
-            attempts: { $lt: 5 }
-        });
-
-        if (consumed.deletedCount !== 1) {
-            return {
-                status: false,
-                message: "OTP already used or expired"
-            };
+            if (consumed.deletedCount !== 1) {
+                return {
+                    status: false,
+                    message: "OTP already used or expired"
+                };
+            }
         }
+
         const alreadyVerified = await verifiedOTP.findOne({ [usernameType]: username, purpose: record.purpose })
         if (alreadyVerified) {
             await verifiedOTP.updateOne(
@@ -113,7 +115,7 @@ async function verifyOTP(req, db) {
         }
         return {
             status: true,
-            message: "OTP Verified"
+            message: String(record._id)
         };
 
     } catch (error) {

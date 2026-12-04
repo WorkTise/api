@@ -24,7 +24,7 @@ async function verifyLoginController(req, res) {
     const username = req.body.username
     const usernameType = req.body.usernameType
     const vOTPDB = db.collection("verifiedOTP")
-    const consumeVOTP = vOTPDB.deleteOne({ [usernameType]: username, purpose: "login" })
+    const consumeVOTP = await vOTPDB.deleteOne({ [usernameType]: username, purpose: "login" })
     if (!consumeVOTP) {
         res.json({
             status: false,
@@ -32,7 +32,7 @@ async function verifyLoginController(req, res) {
         })
     }
     const usersDB = db.collection("users")
-    const userInfo = usersDB.findOne({
+    const userInfo = await usersDB.findOne({
         [usernameType]: username,
     })
     if (!userInfo) {
@@ -40,8 +40,9 @@ async function verifyLoginController(req, res) {
             status: false,
             message: "Account Not Found"
         })
+        return
     }
-    console.log(userInfo._id)
+
     var lat = req.body.lat
     var long = req.body.long
     if (!lat || !long) {

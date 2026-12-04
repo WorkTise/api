@@ -1,5 +1,5 @@
 const { updatePassword } = require("../src/auth/password/updatePassword");
-const { validateSessionId } = require("../src/fun/commons");
+const { validateSessionId, validateObjectId } = require("../src/fun/commons");
 
 async function updatePasswordController(req, res) {
     const db = req.app.locals.db;
@@ -35,6 +35,7 @@ async function updatePasswordController(req, res) {
         })
         return
     }
+
     if (!validateObjectId(userID)) {
         res.json({
             status: false,

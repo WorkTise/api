@@ -5,10 +5,10 @@ const { SECURITY } = require("../config/vars");
 async function emailOTP(req, db, purpose) {
     try {
         const username = req.body.username?.trim().toLowerCase();
-        if (!reqEmail) { return { status: false, message: "Username Is required" }; }
+        if (!username) { return { status: false, message: "Username Is required" }; }
         const users = db.collection("users");
 
-        const userExist = await users.findOne({ email: reqEmail })
+        const userExist = await users.findOne({ email: username })
         if (userExist && purpose == "registration") {
             return { status: false, message: "Already Registered" };
         }

@@ -5,6 +5,7 @@ async function verifyLoginController(req, res) {
     const db = req.app.locals.db;
     if (req.body == undefined) {
         res.json({ status: false, message: "Body not defined" })
+        return
     }
     const devID = req.body.devID
     if (!devID) {
@@ -12,6 +13,7 @@ async function verifyLoginController(req, res) {
             status: false,
             message: "Device ID not defined aka devID"
         })
+        return
     }
     const otpVerified = await verifyOTP(req, db)
     if (!otpVerified.status) {
@@ -19,6 +21,7 @@ async function verifyLoginController(req, res) {
             status: false,
             message: otpVerified.message
         })
+        return
     }
 
     const username = req.body.username
@@ -30,6 +33,7 @@ async function verifyLoginController(req, res) {
             status: false,
             message: "Some Problem at our end, Verified OTP cannot be consumed"
         })
+        return
     }
     const usersDB = db.collection("users")
     const userInfo = await usersDB.findOne({

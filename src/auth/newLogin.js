@@ -4,11 +4,11 @@ const { sendOTP } = require("../services/sendOTP");
 const crypto = require("node:crypto");
 
 async function newLogin(req, db) {
-    const usernameType = req.body.loginMethod
+    const usernameType = req.body.usernameType
     if (!usernameType) {
         return {
             status: false,
-            message: "Login method not defined aka loginMethod"
+            message: "Username Type not defined aka usernameType"
         }
     }
     const devID = req.body.devID

@@ -84,13 +84,13 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
         };
     } else {
 
-        const otpDb = db.collection("verifiedOTP")
+        const otpDb = db.collection("OTP")
         const consumed = await otpDb.deleteOne({
             _id: verifyWithOTP.message,
             [usernameType]:username
         });
 
-        if (consumed) {
+        if (!consumed) {
             return {
                 status: true,
                 message: "Password Updated Successfully,OTP cannot be consumed"

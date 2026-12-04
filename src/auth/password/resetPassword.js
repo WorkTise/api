@@ -27,13 +27,6 @@ async function resetPassword(req, db, newPassword, isSendOTP, username, username
 
 
 async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
-    const verifyWithOTP = await verifyOTP(req, db)
-    if (!verifyWithOTP.status) {
-        return {
-            status: false,
-            message: String(verifyWithOTP.message)
-        }
-    }
     const passwordValidate = validatePassword(newPassword)
     if (!passwordValidate.valid) {
         return {
@@ -55,13 +48,20 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
         newPassword,
         userInfo.password.hash
     )
-
     if (reusingPassword) {
         return {
             status: false,
             message: "Cannot use Old Password"
         };
     }
+    const verifyWithOTP = await verifyOTP(req, db)
+    if (!verifyWithOTP.status) {
+        return {
+            status: false,
+            message: String(verifyWithOTP.message)
+        }
+    }
+
     const now = new Date()
     const passwordHash = await hashPassword(newPassword)
     const updatePassword = await users.updateOne(

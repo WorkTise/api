@@ -41,6 +41,7 @@ async function verifyLoginController(req, res) {
             message: "Account Not Found"
         })
     }
+    console.log(userInfo._id)
     var lat = req.body.lat
     var long = req.body.long
     if (!lat || !long) {

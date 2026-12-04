@@ -171,7 +171,7 @@ async function createLogin(req, db, usingPassword, loginKey, devID, loginMethod)
                 }
                 return {
                     status: true,
-                    message: String(sessionId) + "," + userInfo._id.toString()
+                    message: userInfo._id.toString() + "," + String(sessionId)
                 }
             }
 

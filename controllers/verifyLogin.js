@@ -86,7 +86,7 @@ async function verifyLoginController(req, res) {
         }
         res.json({
             status: true,
-            message: String(loginExists._id) + "," + userInfo.UserID
+            message: userInfo._id.toString() + "," + String(sessionId)
         })
         return
 
@@ -111,7 +111,7 @@ async function verifyLoginController(req, res) {
         }
         res.json({
             status: true,
-            message: String(sessionId) + "," + String(userInfo._id)
+            message: userInfo._id.toString() + "," + String(sessionId)
         })
         return
     }

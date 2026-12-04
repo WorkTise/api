@@ -117,6 +117,7 @@ async function verifyOTP(req, db) {
         };
 
     } catch (error) {
+        console.log(error)
         return {
             status: false,
             message: "Something went wrong"

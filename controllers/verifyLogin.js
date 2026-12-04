@@ -1,6 +1,7 @@
 const { verifyOTP } = require("../src/auth/verifyOTP");
 const crypto = require("node:crypto")
 async function verifyLoginController(req, res) {
+    const now = new Date()
     const db = req.app.locals.db;
     if (req.body == undefined) {
         res.json({ status: false, message: "Body not defined" })

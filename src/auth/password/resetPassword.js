@@ -1,6 +1,9 @@
 const { validatePassword, hashPassword } = require("../../fun/commons");
 const { sendOTP } = require("../../services/sendOTP");
 const { verifyOTP } = require("../verifyOTP");
+const bcrypt = require("bcrypt");
+
+
 async function resetPassword(req, db, newPassword, isSendOTP, username, usernameType) {
     const users = db.collection("users");
     const userExist = await users.findOne({ [usernameType]: username })
@@ -45,6 +48,18 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
         return {
             status: false,
             message: "Some Problem at our end, User not exists,code: UNFUDB002"
+        };
+    }
+
+    const reusingPassword = bcrypt.compare(
+        newPassword,
+        userInfo.password.hash
+    )
+
+    if (reusingPassword) {
+        return {
+            status: false,
+            message: "Cannot use Old Password"
         };
     }
     const now = new Date()

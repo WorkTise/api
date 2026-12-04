@@ -28,14 +28,14 @@ async function resetPassword(req, db, newPassword, isSendOTP, username, username
 
 async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
 
-    const verifyWithOTP = await verifyOTP(req, db, false)
+    const verifyWithOTP = await verifyOTPreturn(req, db, false)
     if (!verifyWithOTP.status) {
         return {
             status: false,
             message: String(verifyWithOTP.message)
         }
     }
-    var verifyOTP = verifyWithOTP.split(",")
+    var verifyOTPreturn = verifyWithOTP.split(",")
 
     const passwordValidate = validatePassword(newPassword)
     if (!passwordValidate.valid) {
@@ -87,14 +87,14 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
     }
     const otpDb = db.collection("OTP")
     const consumed = await otpDb.deleteOne({
-        _id: verifyOTP[0],
+        _id: verifyOTPreturn[0],
         [usernameType]: username
     });
 
 
     const votpDb = db.collection("verifiedOTP")
     const vconsumed = await otpDb.deleteOne({
-        _id: verifyOTP[1],
+        _id: verifyOTPreturn[1],
         [usernameType]: username
     });
 

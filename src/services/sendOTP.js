@@ -4,12 +4,12 @@ async function sendOTP(req, db, otpMedium, purpose) {
     switch (String(otpMedium)) {
         case "email":
             return emailOTP(req, db, purpose)
-        case "mobile":
+        case "phone":
             return {
                 status: false,
-                message: "Canniot send Mobile OTP "
+                message: "Cannot send Mobile OTP "
             }
-        case "wmobile":
+        case "wphone":
             return {
                 status: false,
                 message: "Canniot send WhatsApp OTP "
@@ -17,7 +17,7 @@ async function sendOTP(req, db, otpMedium, purpose) {
         default:
             return {
                 status: false,
-                message: "Unknown OTP medium"
+                message: "Unknown username type e.g. email|phone|wphone"
             }
     }
 }

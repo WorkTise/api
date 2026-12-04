@@ -9,8 +9,8 @@ async function newUserController(req, res) {
         })
         return
     }
-    const otpMedium = req.body.medium
-    if (!otpMedium) {
+    const usernameType = req.body.usernameType
+    if (!usernameType) {
         res.json({
             status: false,
             message: "OTP medium not defined"
@@ -18,7 +18,7 @@ async function newUserController(req, res) {
         return
     }
     try {
-        const result = await sendOTP(req, db, otpMedium, "registration");
+        const result = await sendOTP(req, db, usernameType, "registration");
         res.json(result);
         return
     } catch (error) {

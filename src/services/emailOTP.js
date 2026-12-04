@@ -4,8 +4,8 @@ const { sendOTPMail } = require("../auth/sendOTP");
 const { SECURITY } = require("../config/vars");
 async function emailOTP(req, db, purpose) {
     try {
-        const reqEmail = req.body.email?.trim().toLowerCase();
-        if (!reqEmail) { return { status: false, message: "Email Is required" }; }
+        const username = req.body.username?.trim().toLowerCase();
+        if (!reqEmail) { return { status: false, message: "Username Is required" }; }
         const users = db.collection("users");
 
         const userExist = await users.findOne({ email: reqEmail })
@@ -19,7 +19,7 @@ async function emailOTP(req, db, purpose) {
         var otpPurpose = purpose
         const now = new Date();
         await otpDb.updateOne(
-            { email: reqEmail, purpose: otpPurpose },
+            { email: username, purpose: otpPurpose },
             {
                 $set: {
                     otpHash,
@@ -32,10 +32,10 @@ async function emailOTP(req, db, purpose) {
             { upsert: true }
         );
 
-        const mailResult = await sendOTPMail(reqEmail, otp);
+        const mailResult = await sendOTPMail(username, otp);
 
         if (!mailResult.status) {
-            await otpDb.deleteOne({ reqEmail, purpose: otpPurpose });
+            await otpDb.deleteOne({ email: username, purpose: otpPurpose });
             return {
                 status: false,
                 message: mailResult.message

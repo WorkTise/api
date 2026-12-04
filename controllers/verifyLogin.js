@@ -105,7 +105,7 @@ async function verifyLoginController(req, res) {
         }
         res.json({
             status: true,
-            message: String(sessionId) + "," + userInfo._id.toString()
+            message: String(sessionId) + "," + String(userInfo._id)
         })
         return
     }

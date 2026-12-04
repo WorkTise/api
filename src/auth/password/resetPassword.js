@@ -84,9 +84,10 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
         };
     } else {
 
-        const otpDb = db.collection("OTP")
+        const otpDb = db.collection("verifiedOTP")
         const consumed = await otpDb.deleteOne({
-            _id: verifyWithOTP.message
+            _id: verifyWithOTP.message,
+            [usernameType]:username
         });
 
         if (consumed) {

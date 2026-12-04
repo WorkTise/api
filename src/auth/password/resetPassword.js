@@ -87,14 +87,14 @@ async function verifyForgotOTP(req, db, newPassword, username, usernameType) {
     }
     const otpDb = db.collection("OTP")
     const consumed = await otpDb.deleteOne({
-        _id: verifyOTPreturn[0],
+        _id: new objectId(verifyOTPreturn[0]),
         [usernameType]: username
     });
 
 
     const votpDb = db.collection("verifiedOTP")
-    const vconsumed = await otpDb.deleteOne({
-        _id: verifyOTPreturn[1],
+    const vconsumed = await votpDb.deleteOne({
+        _id: new objectId(verifyOTPreturn[1]),
         [usernameType]: username
     });
 

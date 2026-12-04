@@ -166,13 +166,13 @@ async function createLogin(req, db, usingPassword, loginKey, devID, loginMethod)
                 const newLoginSession = await loginSessionDB.insertOne({
                     userID: userInfo._id,
                     hash: String(sessionHash),
+                    devID: devID,
+                    logDate: now,
                     lastSeen: {
                         lat: lat,
                         long: long,
                         time: now
-                    },
-                    logDate: now,
-                    devID: req.body.devID
+                    }
                 })
                 if (!newLoginSession) {
                     return {

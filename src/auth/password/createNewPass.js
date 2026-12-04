@@ -48,12 +48,18 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
     await vOTP.deleteOne({ _id: userInfo._id, purpose: "registration" });
 
     //Automatic Login on account creation
-    const loginSession = db.collection("loginSessions")
+    const sessionId = crypto.randomBytes(32).toString("base64url");
+    const sessionHash = crypto
+        .createHash("sha256")
+        .update(sessionId)
+        .digest("hex");
+
+    const loginSession = db.collection("sessions")
     const sessionCreated = await loginSession.insertOne({
         userID: userCreated.insertedId,
+        hash: sessionHash,
         devID: devID,
-        logAt: now,
-        expiresAt: new Date(now.getTime() + SECURITY.LOGGED_DURATION),
+        logDate: now,
         lastSeen: {
             lat: lat,
             long: long,
@@ -68,7 +74,7 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
     } else {
         return {
             status: true,
-            message: String(sessionCreated.insertedId)
+            message: String(userCreated.insertedId) + "," + String(sessionId)
         }
     }
 

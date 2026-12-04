@@ -3,19 +3,11 @@ const { SECURITY } = require("../config/vars")
 
 async function verifyOTP(req, db) {
     try {
-        const email = req.body.email?.trim().toLowerCase();
         var otp = req.body.otp;
         if (!otp) {
             return {
                 status: false,
                 message: "OTP Required"
-            };
-        }
-        const now = new Date();
-        if (!email) {
-            return {
-                status: false,
-                message: "Invalid Email Entered"
             };
         }
         if (!/^\d{6}$/.test(otp)) {
@@ -24,13 +16,39 @@ async function verifyOTP(req, db) {
                 message: "Invalid OTP Entered"
             };
         }
+        const username = req.body.username
+        if (!username) {
+            return {
+                status: false,
+                message: "Email or Phone Number Required aka username:''"
+            };
+        }
 
+        const usernameType = req.body.usernameType
+        if (!usernameType) {
+            return {
+                status: false,
+                message: "Specify weather its a email or phone number aka usernameType:'phone/email'"
+            };
+        }
 
+        var usernameString = ""
+        if (usernameType == "email") {
+            usernameString = username.trim().toLowerCase()
+        } else if (usernameType == "phone" || usernameType == "wphone") {
+            usernameString = String(username)
+        } else {
+            return {
+                status: false,
+                message: "Invalid Username Type e.g phone|email|wphone"
+            }
+        }
+        const now = new Date();
         const otpDb = db.collection("OTP");
         const verifiedOTP = db.collection("verifiedOTP");
 
         const record = await otpDb.findOne({
-            email: email
+            [usernameType]: [usernameString]
         });
 
         if (!record) {
@@ -84,22 +102,22 @@ async function verifyOTP(req, db) {
                 message: "OTP already used or expired"
             };
         }
-        const alreadyVerified = await verifiedOTP.findOne({ email: email, purpose: record.purpose })
+        const alreadyVerified = await verifiedOTP.findOne({ usernameType: usernameString, purpose: record.purpose })
         if (alreadyVerified) {
             await verifiedOTP.updateOne(
                 { _id: alreadyVerified._id },
                 {
                     $set: {
                         verifiedAt: new Date(now.getTime()),
-                        expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL)
+                        expiresAt: new Date(now.getTime() + SECURITY.OTP_VERIFIED_TILL)
                     }
                 }
             )
         } else {
             await verifiedOTP.insertOne({
-                email: email,
+                [usernameType]: usernameString,
                 verifiedAt: new Date(),
-                expiresAt: new Date(now.getTime() + SECURITY.VERIFIED_TILL),
+                expiresAt: new Date(now.getTime() + SECURITY.OTP_VERIFIED_TILL),
                 purpose: record.purpose
             });
         }

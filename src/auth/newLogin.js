@@ -42,9 +42,9 @@ async function newLogin(req, db) {
         }
         var lWithEmail = {}
         if (loginAuth == "password") {
-            lWithEmail = loginWithEmail(req, db, true, email, devID)
+            lWithEmail = createLogin(req, db, true, email, devID, loginMethod)
         } else {
-            lWithEmail = loginWithEmail(req, db, false, email, devID)
+            lWithEmail = createLogin(req, db, false, email, devID, loginMethod)
         }
         return lWithEmail
     } else if (loginMethod == "google") {
@@ -59,10 +59,21 @@ async function newLogin(req, db) {
         }
         var lWithPhone = {}
         if (loginAuth == "password") {
-            lWithPhone = loginWithPhone(req, db, true)
+            lWithPhone = createLogin(req, db, true, phone, devID, loginMethod)
         } else {
-            lWithPhone = loginWithPhone(req, db, false)
+            lWithPhone = createLogin(req, db, false, phone, devID, loginMethod)
         }
+        return lWithPhone
+    } else if (loginMethod == "wphone") {
+        const wphone = req.body.wphone
+        if (!wphone) {
+            return {
+                status: false,
+                message: "WhatsApp Phone not given"
+            }
+        }
+        var lWithPhone = {}
+        lWithPhone = createLogin(req, db, false, wphone, devID, loginMethod)
         return lWithPhone
     } else {
         return {
@@ -73,15 +84,16 @@ async function newLogin(req, db) {
 
 }
 
-async function loginWithEmail(req, db, usingPassword, email, devID) {
+async function createLogin(req, db, usingPassword, loginKey, devID, loginMethod) {
     var lat = req.body.lat
     var long = req.body.long
     if (!lat || !long) {
         lat = ""
         long = ""
     }
+
     const users = db.collection("users")
-    const userInfo = await users.findOne({ email: email })
+    const userInfo = await users.findOne({ loginMethod: loginKey })
     if (!userInfo) {
         return {
             status: false,
@@ -116,7 +128,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
                 }
             }
             const now = new Date()
-            const loginSessionDB = db.collection("loginSession")
+            const loginSessionDB = db.collection("sessions")
             const loginExists = await loginSessionDB.findOne({ userID: userInfo._id, devID: devID })
             const sessionId = crypto.randomBytes(32).toString("base64url");
             const sessionHash = crypto
@@ -182,7 +194,7 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
             }
         }
     } else {
-        const otpSent = await sendOTP(req, db, "email", "login")
+        const otpSent = await sendOTP(req, db, loginMethod, "login")
         if (!otpSent) {
             return {
                 status: false,
@@ -196,12 +208,6 @@ async function loginWithEmail(req, db, usingPassword, email, devID) {
     }
 }
 
-async function loginWithPhone(req, db, password) {
-    return {
-        status: false,
-        message: "Cannot login with Phone"
-    }
-}
 
 
 

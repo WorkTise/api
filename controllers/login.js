@@ -1,4 +1,5 @@
 const { newLogin } = require("../src/auth/newLogin");
+
 async function loginController(req, res) {
     const db = req.app.locals.db;
     if (req.body == undefined) {

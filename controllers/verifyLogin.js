@@ -1,0 +1,110 @@
+const { verifyOTP } = require("../src/auth/verifyOTP");
+
+async function verifyLoginController(req, res) {
+    const db = req.app.locals.db;
+    if (req.body == undefined) {
+        res.json({ status: false, message: "Body not defined" })
+    }
+    const devID = req.body.devID
+    if (!devID) {
+        return {
+            status: false,
+            message: "Device ID not defined aka devID"
+        }
+    }
+    const otpVerified = await verifyOTP(req, db)
+    if (!otpVerified.status) {
+        res.json({
+            status: false,
+            message: otpVerified.message
+        })
+    }
+
+    const username = req.body.username
+    const usernameType = req.body.usernameType
+    const vOTPDB = db.collection("verifiedOTP")
+    const consumeVOTP = vOTPDB.deleteOne({ [usernameType]: username, purpose: "login" })
+    if (!consumeVOTP) {
+        res.json({
+            status: false,
+            message: "Some Problem at our end, Verified OTP cannot be consumed"
+        })
+    }
+    const usersDB = db.collection("users")
+    const userInfo = usersDB.findOne({
+        [usernameType]: username,
+    })
+    var lat = req.body.lat
+    var long = req.body.long
+    if (!lat || !long) {
+        lat = ""
+        long = ""
+    }
+    const sessionDB = db.collection("sessions")
+
+    const loginExists = await sessionDB.findOne({ userID: userInfo._id, devID: devID })
+    const sessionId = crypto.randomBytes(32).toString("base64url");
+    const sessionHash = crypto
+        .createHash("sha256")
+        .update(sessionId)
+        .digest("hex");
+
+    if (loginExists) {
+        const update = sessionDB.updateOne(
+            { userID: userInfo._id },
+            {
+                $set: {
+                    hash: sessionHash,
+                    lastSeen: {
+                        lat: lat,
+                        long: long,
+                        time: now
+                    },
+                    logDate: now
+                }
+            }
+        )
+        if (!update) {
+            res.json({
+                status: false,
+                message: "Problem in login"
+            })
+            return
+        }
+        res.json({
+            status: true,
+            message: String(loginExists._id) + "," + userInfo.UserID
+        })
+        return
+
+    } else {
+        const newLoginSession = await sessionDB.insertOne({
+            userID: userInfo._id,
+            hash: String(sessionHash),
+            lastSeen: {
+                lat: lat,
+                long: long,
+                time: now
+            },
+            logDate: now,
+            devID: req.body.devID
+        })
+        if (!newLoginSession) {
+            res.json({
+                status: false,
+                message: "Problem in login"
+            })
+            return
+        }
+        res.json({
+            status: true,
+            message: String(sessionId) + "," + userInfo._id.toString()
+        })
+        return
+    }
+
+}
+
+module.exports = {
+    verifyLoginController
+}

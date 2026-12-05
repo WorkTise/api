@@ -1,3 +1,4 @@
+const { welcomeMail } = require("../../config/mailBody");
 const { TIME, SECURITY } = require("../../config/vars");
 const { validatePassword, hashPassword } = require("../../fun/commons")
 const crypto = require("node:crypto")

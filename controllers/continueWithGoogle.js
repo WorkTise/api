@@ -1,5 +1,6 @@
 const { OAuth2Client } = require("google-auth-library");
-const crypto = require("node:crypto")
+const crypto = require("node:crypto");
+const { welcomeMail } = require("../src/config/mailBody");
 require("dotenv").config();
 
 const googleClient = new OAuth2Client(
@@ -100,6 +101,7 @@ async function continueWithGoogle(req, res) {
             status: true,
             message: userInfo._id.toString() + "," + String(sessionId)
         })
+        welcomeMail(payload.email, "google")
 
     } else {
         const newLoginSession = await loginSessionDB.insertOne({
@@ -123,7 +125,10 @@ async function continueWithGoogle(req, res) {
             status: true,
             message: userInfo._id.toString() + "," + String(sessionId)
         })
+        welcomeMail(payload.email, "google")
     }
+
+
 }
 
 module.exports = { continueWithGoogle }

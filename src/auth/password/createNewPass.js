@@ -69,15 +69,17 @@ async function createNewPass(db, newPassword, email, devID, long, lat) {
         }
     })
     if (!sessionCreated) {
+        welcomeMail(email, "email")
         return {
             status: false,
             message: "Cannot log in"
         }
-    } else {
-        return {
-            status: true,
-            message: String(userCreated.insertedId) + "," + String(sessionId)
-        }
+    }
+
+    welcomeMail(email, "email")
+    return {
+        status: true,
+        message: String(userCreated.insertedId) + "," + String(sessionId)
     }
 
 }

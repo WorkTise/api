@@ -1,0 +1,129 @@
+const OAuth2Client = require("google-auth-library")
+const crypto = require("node:crypto")
+require("dotenv").config();
+
+const googleClient = new OAuth2Client(
+    process.env.GOOGLE_CLIENT_ID
+);
+
+async function continueWithGoogle(req, res) {
+    const db = req.app.locals.db;
+    const devID = req.body.devID
+    if (!devID) {
+        res.json({
+            status: false,
+            message: "Device ID not defined aka devID"
+        })
+    }
+    const { credentials } = req.body.credentials;
+    if (!credentials) {
+        res.json({
+            status: false,
+            message: "Google Account Credentials Not given"
+        })
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+        idToken: credentials,
+        audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.sub) {
+        res.json({
+            status: false,
+            message: "Invalid Google account"
+        })
+    }
+
+    const users = db.collection("users");
+
+    let googleUser = await users.findOne({
+        "google.sub": payload.sub,
+        email: payload.email
+    });
+    let googleUserID = googleUser._id
+    if (!googleUser) {
+        newUser = true
+        const newUser = {
+            email: payload.email,
+            name: payload.name,
+            picture: payload.picture,
+            google: {
+                sub: payload.sub
+            },
+            loginMethod: "google",
+            verifiedAt: new Date()
+        };
+        const result = await users.insertOne(newUser);
+        if (!result) {
+            res.json({
+                status: false,
+                message: "Cannot Create Google Account, Try Later"
+            })
+        }
+
+        googleUserID = result.insertedId
+    }
+    const now = new Date()
+    const loginSessionDB = db.collection("sessions")
+    const loginExists = await loginSessionDB.findOne({ userID: googleUserID, devID: devID })
+    const sessionId = crypto.randomBytes(32).toString("base64url");
+    const sessionHash = crypto
+        .createHash("sha256")
+        .update(sessionId)
+        .digest("hex");
+
+    if (loginExists) {
+        const update = loginSessionDB.updateOne(
+            { userID: userInfo._id },
+            {
+                $set: {
+                    hash: sessionHash,
+                    lastSeen: {
+                        lat: lat,
+                        long: long,
+                        time: now
+                    },
+                    logDate: now
+                }
+            }
+        )
+        if (!update) {
+            res.json({
+                status: false,
+                message: "Problem in login"
+            })
+        }
+        res.json({
+            status: true,
+            message: userInfo._id.toString() + "," + String(sessionId)
+        })
+
+    } else {
+        const newLoginSession = await loginSessionDB.insertOne({
+            userID: googleUser._id,
+            hash: String(sessionHash),
+            devID: devID,
+            logDate: now,
+            lastSeen: {
+                lat: lat,
+                long: long,
+                time: now
+            }
+        })
+        if (!newLoginSession) {
+            res.json({
+                status: false,
+                message: "Problem in login"
+            })
+        }
+        res.json({
+            status: true,
+            message: userInfo._id.toString() + "," + String(sessionId)
+        })
+    }
+}
+
+module.exports = { continueWithGoogle }

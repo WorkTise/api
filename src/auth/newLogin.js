@@ -1,7 +1,9 @@
-const { validatePassword, hashPassword } = require("../fun/commons")
+const { validatePassword } = require("../fun/commons")
 const bcrypt = require("bcrypt");
 const { sendOTP } = require("../services/sendOTP");
 const crypto = require("node:crypto");
+
+
 
 async function newLogin(req, db) {
     const usernameType = req.body.usernameType
@@ -36,9 +38,9 @@ async function newLogin(req, db) {
             lWithEmail = createLogin(req, db, false, email, devID, usernameType)
         }
         return lWithEmail
-    } else if (usernameType == "google") {
+    }
 
-    } else if (usernameType == "phone") {
+    if (usernameType == "phone") {
         const phone = req.body.phone
         if (!phone) {
             return {
@@ -53,7 +55,8 @@ async function newLogin(req, db) {
             lWithPhone = createLogin(req, db, false, phone, devID, usernameType)
         }
         return lWithPhone
-    } else if (usernameType == "wphone") {
+    }
+    if (usernameType == "wphone") {
         const wphone = req.body.wphone
         if (!wphone) {
             return {
@@ -64,16 +67,17 @@ async function newLogin(req, db) {
         var lWithPhone = {}
         lWithPhone = createLogin(req, db, false, wphone, devID, usernameType)
         return lWithPhone
-    } else {
-        return {
-            status: false,
-            message: "Unknown Login Method"
-        }
     }
+
+    return {
+        status: false,
+        message: "Unknown Login Method"
+    }
+
 
 }
 
-async function createLogin(req, db, usingPassword, loginKey, devID, loginMethod) {
+async function createLogin(req, db, usingPassword, username, devID, usernameType) {
     var lat = req.body.lat
     var long = req.body.long
     if (!lat || !long) {
@@ -82,13 +86,15 @@ async function createLogin(req, db, usingPassword, loginKey, devID, loginMethod)
     }
 
     const users = db.collection("users")
-    const userInfo = await users.findOne({ [loginMethod]: loginKey })
+    const userInfo = await users.findOne({ [usernameType]: username })
     if (!userInfo) {
         return {
             status: false,
             message: "Account not found"
         }
     }
+
+
     if (usingPassword) {
         const password = req.body.password
         if (!password) {
@@ -183,7 +189,7 @@ async function createLogin(req, db, usingPassword, loginKey, devID, loginMethod)
             }
         }
     } else {
-        const otpSent = await sendOTP(req, db, loginMethod, "login")
+        const otpSent = await sendOTP(req, db, usernameType, "login")
         if (!otpSent) {
             return {
                 status: false,

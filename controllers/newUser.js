@@ -17,6 +17,9 @@ async function newUserController(req, res) {
         })
         return
     }
+    if(usernameType == "google"){
+        
+    }
     try {
         const result = await sendOTP(req, db, usernameType, "registration");
         res.json(result);

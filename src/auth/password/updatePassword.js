@@ -32,6 +32,10 @@ async function updatePassword(req, db, newPassword, oldPass, username, usernameT
             };
         }
 
+        if (userInfo.loginMethod == "google") {
+         return { status: false, message: "Cannot update password of account created with google account" };
+    }
+
         // Verify old password
         const valid = await bcrypt.compare(
             oldPassword,

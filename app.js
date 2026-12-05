@@ -9,6 +9,7 @@ const { resetPasswordController } = require("./controllers/resetPassword");
 const { loginController } = require("./controllers/login");
 const { verifyOTPController } = require("./controllers/verifyOTP");
 const { verifyLoginController } = require("./controllers/verifyLogin");
+const { continueWithGoogle } = require("./controllers/continueWithGoogle")
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.post("/createNewPassword", newPasswordController)
 app.post("/resetPassword", resetPasswordController)
 app.post("/login", loginController)
 app.post("/loginWithOTP", verifyLoginController)
+app.post("/continueWithGoogle", continueWithGoogle)
 
 // Need a Valid Session ID
 app.post("/updatePassword", updatePasswordController)

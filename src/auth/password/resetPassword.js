@@ -10,6 +10,9 @@ async function resetPassword(req, db, newPassword, isSendOTP, username, username
     if (!userExist) {
         return { status: false, message: "No Account Found" };
     }
+    if (userExist.loginMethod == "google") {
+         return { status: false, message: "Cannot reset password of account created with google account" };
+    }
     if (isSendOTP) {
         const sendOTPMail = await sendOTP(req, db, usernameType, "reset")
         return {

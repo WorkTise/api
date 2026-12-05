@@ -29,7 +29,8 @@
     "express-rate-limit": "^8.7.5",
     "google-auth-library": "^11.3.4",
     "helmet": "^8.3.0",
-    "mongodb": "^7.9.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.10.0",
     "nodemailer": "^10.6.1",
     "nodemon": "^3.1.11",
     "pm2": "^7.1.3"

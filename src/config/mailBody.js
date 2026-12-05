@@ -220,7 +220,7 @@ async function welcomeMail(email, loginMethod) {
         }
 
         await transporter.sendMail({
-            from: '"WorkTise" <noreply@worktise.com>',
+            from: '"WorkTise" <welcome@worktise.com>',
             to: email,
             subject,
 
@@ -249,14 +249,14 @@ WorkTise Team
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 
-<body style="margin:0;padding:20px;background:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#202124;">
+<body style="margin:0;background:#f4f6f8;border-radius:12px;font-family:Arial,Helvetica,sans-serif;color:#202124;">
 
 <table width="100%" cellpadding="0" cellspacing="0">
 <tr>
 <td align="center">
 
 <table width="100%" cellpadding="0" cellspacing="0"
-style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
+style="max-width:560px;background:#f4f6f8;border-radius:12px;overflow:hidden;">
 
 <tr>
 <td style="background:#171717;padding:24px 32px;text-align:center;">

@@ -1,4 +1,4 @@
-const { emailOTP } = require("./emailOTP");
+const { emailOTP } = require("./sendOTPemail");
 
 async function sendOTP(req, db, otpMedium, purpose) {
     switch (String(otpMedium)) {

@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
-const { sendOTPMail } = require("../auth/sendOTP");
+const { mailBody } = require("../config/mailBody");
 const { SECURITY } = require("../config/vars");
 async function emailOTP(req, db, purpose) {
     try {
@@ -32,7 +32,7 @@ async function emailOTP(req, db, purpose) {
             { upsert: true }
         );
 
-        const mailResult = await sendOTPMail(username, otp);
+        const mailResult = await mailBody(username, otp, otpPurpose);
 
         if (!mailResult.status) {
             await otpDb.deleteOne({ email: username, purpose: otpPurpose });

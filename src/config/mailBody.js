@@ -29,7 +29,7 @@ const OTP_TEMPLATES = {
     },
 
     registration: {
-        subject: "Welcome to WorkTise — Verify Your Email",
+        subject: "Verify Your Email",
         heading: "Welcome to WorkTise!",
         description: "Thank you for creating a WorkTise account.",
         action: "Verify your email address using the code below to complete your registration.",

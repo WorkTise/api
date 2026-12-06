@@ -8,6 +8,7 @@ const googleClient = new OAuth2Client(
 );
 
 async function continueWithGoogle(req, res) {
+    console.log(req.body)
     const db = req.app.locals.db;
     const devID = req.body.devID
     if (!devID) {

@@ -83,7 +83,7 @@ async function continueWithGoogle(req, res) {
 
     if (loginExists) {
         const update = loginSessionDB.updateOne(
-            { userID: userInfo._id },
+            { userID: googleUserID },
             {
                 $set: {
                     hash: sessionHash,
@@ -112,7 +112,7 @@ async function continueWithGoogle(req, res) {
 
     } else {
         const newLoginSession = await loginSessionDB.insertOne({
-            userID: googleUser._id,
+            userID: googleUserID,
             hash: String(sessionHash),
             devID: devID,
             logDate: now,

@@ -49,7 +49,6 @@ async function continueWithGoogle(req, res) {
     });
     let googleUserID
     if (!googleUser) {
-        newUser = true
         const newUser = {
             email: payload.email,
             name: payload.name,
@@ -106,7 +105,7 @@ async function continueWithGoogle(req, res) {
         }
         res.json({
             status: true,
-            message: userInfo._id.toString() + "," + String(sessionId)
+            message: userInfo._id.toString() + "," + String(sessionId) + "," + "old"
         })
         welcomeMail(payload.email, "google")
         return
@@ -132,7 +131,7 @@ async function continueWithGoogle(req, res) {
         }
         res.json({
             status: true,
-            message: userInfo._id.toString() + "," + String(sessionId)
+            message: userInfo._id.toString() + "," + String(sessionId) + "," + "new"
         })
         welcomeMail(payload.email, "google")
         return

@@ -26,7 +26,7 @@ async function continueWithGoogle(req, res) {
     }
 
     const ticket = await googleClient.verifyIdToken({
-        idToken: credentials,
+        idToken: credentials.idToken,
         audience: process.env.GOOGLE_CLIENT_ID
     });
 

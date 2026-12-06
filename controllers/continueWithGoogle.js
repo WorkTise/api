@@ -69,7 +69,7 @@ async function continueWithGoogle(req, res) {
             })
             return
         }
-
+        welcomeMail(payload.email, "google")
         googleUserID = result.insertedId
     } else {
         googleUserID = googleUser._id
@@ -109,9 +109,7 @@ async function continueWithGoogle(req, res) {
             status: true,
             message: googleUserID.toString() + "," + String(sessionId) + "," + "old"
         })
-        welcomeMail(payload.email, "google")
         return
-
     } else {
         const newLoginSession = await loginSessionDB.insertOne({
             userID: googleUserID,
@@ -135,7 +133,6 @@ async function continueWithGoogle(req, res) {
             status: true,
             message: googleUserID.toString() + "," + String(sessionId) + "," + "new"
         })
-        welcomeMail(payload.email, "google")
         return
     }
 

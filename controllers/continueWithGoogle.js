@@ -47,7 +47,7 @@ async function continueWithGoogle(req, res) {
         "google.sub": payload.sub,
         email: payload.email
     });
-    let googleUserID = googleUser._id
+    let googleUserID
     if (!googleUser) {
         newUser = true
         const newUser = {
@@ -70,6 +70,8 @@ async function continueWithGoogle(req, res) {
         }
 
         googleUserID = result.insertedId
+    } else {
+        googleUserID = googleUser._id
     }
     const now = new Date()
     const loginSessionDB = db.collection("sessions")

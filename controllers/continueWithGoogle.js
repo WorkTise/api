@@ -17,12 +17,13 @@ async function continueWithGoogle(req, res) {
             message: "Device ID not defined aka devID"
         })
     }
-    const { credentials } = req.body.credentials;
+    const credentials = req.body.credentials;
     if (!credentials) {
         res.json({
             status: false,
             message: "Google Account Credentials Not given"
         })
+        return
     }
 
     const ticket = await googleClient.verifyIdToken({
@@ -37,6 +38,7 @@ async function continueWithGoogle(req, res) {
             status: false,
             message: "Invalid Google account"
         })
+        return
     }
 
     const users = db.collection("users");
@@ -64,6 +66,7 @@ async function continueWithGoogle(req, res) {
                 status: false,
                 message: "Cannot Create Google Account, Try Later"
             })
+            return
         }
 
         googleUserID = result.insertedId
@@ -97,12 +100,14 @@ async function continueWithGoogle(req, res) {
                 status: false,
                 message: "Problem in login"
             })
+            return
         }
         res.json({
             status: true,
             message: userInfo._id.toString() + "," + String(sessionId)
         })
         welcomeMail(payload.email, "google")
+        return
 
     } else {
         const newLoginSession = await loginSessionDB.insertOne({
@@ -121,12 +126,14 @@ async function continueWithGoogle(req, res) {
                 status: false,
                 message: "Problem in login"
             })
+            return
         }
         res.json({
             status: true,
             message: userInfo._id.toString() + "," + String(sessionId)
         })
         welcomeMail(payload.email, "google")
+        return
     }
 
 

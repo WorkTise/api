@@ -133,7 +133,7 @@ async function continueWithGoogle(req, res) {
         }
         res.json({
             status: true,
-            message: userInfo._id.toString() + "," + String(sessionId) + "," + "new"
+            message: googleUserID.toString() + "," + String(sessionId) + "," + "new"
         })
         welcomeMail(payload.email, "google")
         return

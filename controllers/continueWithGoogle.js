@@ -8,15 +8,17 @@ const googleClient = new OAuth2Client(
 );
 
 async function continueWithGoogle(req, res) {
-    console.log(req.body)
     const db = req.app.locals.db;
     const devID = req.body.devID
+
     if (!devID) {
         res.json({
             status: false,
             message: "Device ID not defined aka devID"
         })
     }
+    const lat = req.body.lat
+    const long = req.body.long
     const credentials = req.body.credentials;
     if (!credentials) {
         res.json({
